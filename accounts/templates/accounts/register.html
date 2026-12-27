@@ -1,44 +1,51 @@
-{% extends "accounts/base.html" %}
-{% block title %}Create account{% endblock %}
-{% block heading %}Create your account{% endblock %}
-{% block intro %}Set up your sign-in details to access the shop workspace.{% endblock %}
-{% block content %}
+{% extends "accounts/base.html" %} {% block title %}Create account{% endblock %} 
+{% block heading%}Create your account{% endblock %} {% block intro %}Set up your sign-in details to access the shop
+workspace.{% endblock %} {% block content %}
 <form method="post" class="auth-form">
-  {% csrf_token %}
-  {% if form.non_field_errors %}
+    {% csrf_token %} {% if form.non_field_errors %}
     <div class="auth-error-summary" role="alert">
-      {% for error in form.non_field_errors %}<span>{{ error }}</span>{% endfor %}
+        {% for error in form.non_field_errors %}<span>{{ error }}</span>{% endfor %}
     </div>
-  {% endif %}
-  <div class="auth-name-row">
+    {% endif %}
+    <div class="auth-name-row">
+        <div class="auth-field">
+            <label for="{{ form.first_name.id_for_label }}">First name</label>
+            {{ form.first_name }} {% for error in form.first_name.errors %}<span
+                class="auth-field-error"
+                >{{ error }}</span
+            >{% endfor %}
+        </div>
+        <div class="auth-field">
+            <label for="{{ form.last_name.id_for_label }}">Last name</label>
+            {{ form.last_name }} {% for error in form.last_name.errors %}<span
+                class="auth-field-error"
+                >{{ error }}</span
+            >{% endfor %}
+        </div>
+    </div>
     <div class="auth-field">
-      <label for="{{ form.first_name.id_for_label }}">First name</label>
-      {{ form.first_name }}
-      {% for error in form.first_name.errors %}<span class="auth-field-error">{{ error }}</span>{% endfor %}
+        <label for="{{ form.email.id_for_label }}">Email address</label>
+        {{ form.email }} {% for error in form.email.errors %}<span class="auth-field-error"
+            >{{ error }}</span
+        >{% endfor %}
     </div>
     <div class="auth-field">
-      <label for="{{ form.last_name.id_for_label }}">Last name</label>
-      {{ form.last_name }}
-      {% for error in form.last_name.errors %}<span class="auth-field-error">{{ error }}</span>{% endfor %}
+        <label for="{{ form.password1.id_for_label }}">Password</label>
+        {{ form.password1 }} {% if form.password1.help_text %}<span class="auth-help"
+            >{{ form.password1.help_text|safe }}</span
+        >{% endif %} {% for error in form.password1.errors %}<span class="auth-field-error"
+            >{{ error }}</span
+        >{% endfor %}
     </div>
-  </div>
-  <div class="auth-field">
-    <label for="{{ form.email.id_for_label }}">Email address</label>
-    {{ form.email }}
-    {% for error in form.email.errors %}<span class="auth-field-error">{{ error }}</span>{% endfor %}
-  </div>
-  <div class="auth-field">
-    <label for="{{ form.password1.id_for_label }}">Password</label>
-    {{ form.password1 }}
-    {% if form.password1.help_text %}<span class="auth-help">{{ form.password1.help_text|safe }}</span>{% endif %}
-    {% for error in form.password1.errors %}<span class="auth-field-error">{{ error }}</span>{% endfor %}
-  </div>
-  <div class="auth-field">
-    <label for="{{ form.password2.id_for_label }}">Confirm password</label>
-    {{ form.password2 }}
-    {% for error in form.password2.errors %}<span class="auth-field-error">{{ error }}</span>{% endfor %}
-  </div>
-  <button class="btn btn-primary auth-submit" type="submit">Create account <i class="bi bi-arrow-right"></i></button>
+    <div class="auth-field">
+        <label for="{{ form.password2.id_for_label }}">Confirm password</label>
+        {{ form.password2 }} {% for error in form.password2.errors %}<span class="auth-field-error"
+            >{{ error }}</span
+        >{% endfor %}
+    </div>
+    <button class="btn btn-primary auth-submit" type="submit">
+        Create account <i class="bi bi-arrow-right"></i>
+    </button>
 </form>
 <div class="auth-switch">Already registered? <a href="{% url 'accounts:login' %}">Sign in</a></div>
 {% endblock %}
