@@ -69,7 +69,7 @@ class CustomUser(AbstractUser):
     )
     objects = CustomUserManager()
     USERNAME_FIELD = "email"
-    REQUIRED_FIELDS = []
+    REQUIRED_FIELDS = []  # noqa: RUF012
 
     class Meta:
         db_table = "auth_user"

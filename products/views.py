@@ -1,12 +1,13 @@
-from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.db.models import Q, F, Sum
+from django.contrib.auth.decorators import login_required
+from django.db.models import F, Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
 from common.audit import record_event
 from common.context import page_context
 from common.pagination import paginate, pagination_query
+
 from .forms import CategoryForm, ProductForm
 from .models import Category, Product
 
