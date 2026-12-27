@@ -29,10 +29,17 @@
 </section>
 <section class="panel table-panel">
     <div class="table-toolbar">
-        <div class="filter-group">
+        <form class="filter-group" method="get" action="{{ request.path }}">
             <label class="table-search"
                 ><i class="bi bi-search"></i
-                ><input type="search" data-table-search placeholder="Search product..." /></label
+                ><input
+                    type="search"
+                    name="q"
+                    value="{{ search_query }}"
+                    data-server-search
+                    placeholder="Search product..."
+                    aria-label="Search product"
+            /></label
             ><select class="filter-select" data-inventory-category>
                 <option>All Categories</option>
                 {% for category in categories %}
@@ -44,11 +51,12 @@
                 <option>Low stock</option>
                 <option>Out of stock</option>
             </select>
-        </div>
+        </form>
         <a class="btn btn-outline-primary btn-sm" href="{% url 'inventory:adjust_stock' %}"
             ><i class="bi bi-box-arrow-in-down"></i> Adjust stock</a
         >
     </div>
+    <div data-search-results>
     <div class="table-responsive">
         <table class="table data-table">
             <thead>
@@ -103,11 +111,18 @@
                         ></a>
                     </td>
                 </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-4">
+                        {% if search_query %}No products match "{{ search_query }}".{% else %}No products found.{% endif %}
+                    </td>
+                </tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
     {% include "common/partials/pagination.html" with item_label="products" %}
+    </div>
 </section>
 <div class="inline-alert">
     <i class="bi bi-exclamation-triangle-fill"></i

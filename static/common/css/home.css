@@ -3,8 +3,8 @@
   --home-deep: #071d43;
   --home-orange: #f47b20;
   --home-orange-action: #b14d0b;
-  --home-ink: #1b2537;
-  --home-muted: #566276;
+  --home-ink: #141d2e;
+  --home-muted: #3f4b5e;
 }
 
 html { scroll-behavior: smooth; }
@@ -21,11 +21,11 @@ a { text-decoration: none; }
 .brand-copy strong { font-size: 13px; letter-spacing: -.2px; }
 .brand-copy small { color: #8995a8; font-size: 10px; margin-top: 2px; }
 .landing-nav-links { align-items: center; display: flex; gap: 31px; }
-.landing-nav-links > a:not(.btn) { color: #657187; font-size: 12px; font-weight: 550; }
+.landing-nav-links > a:not(.btn) { color: #3f4b5e; font-size: 12px; font-weight: 550; }
 .landing-nav-links > a:not(.btn):hover { color: var(--home-navy); }
 .landing-signin { margin-left: 9px; }
 .landing-logout-form { margin: 0; }
-.landing-logout-form button { background: transparent; border: 0; color: #657187; font-size: 12px; font-weight: 550; padding: 0; }
+.landing-logout-form button { background: transparent; border: 0; color: #3f4b5e; font-size: 12px; font-weight: 550; padding: 0; }
 .landing-logout-form button:hover { color: var(--home-navy); }
 .landing-nav-cta.btn { align-items: center; background: var(--home-navy); border: 0; border-radius: 6px; color: #fff; display: inline-flex; font-size: 11px; font-weight: 650; gap: 9px; min-height: 39px; padding: 0 16px; }
 .landing-nav-cta.btn:hover { background: #153a74; color: #fff; }
@@ -44,7 +44,7 @@ a { text-decoration: none; }
 .hero-actions { align-items: center; display: flex; flex-wrap: wrap; gap: 22px; margin-top: 27px; }
 .hero-primary.btn { align-items: center; background: var(--home-orange-action); border: 1px solid var(--home-orange-action); border-radius: 6px; box-shadow: 0 7px 17px #f47b2029; color: #fff; display: inline-flex; font-size: 12px; font-weight: 650; gap: 12px; min-height: 46px; padding: 0 19px; }
 .hero-primary.btn:hover { background: #913e08; border-color: #913e08; color: #fff; transform: translateY(-1px); }
-.hero-secondary { color: #47566d; font-size: 11px; font-weight: 650; }
+.hero-secondary { color: #2f3d52; font-size: 11px; font-weight: 650; }
 .hero-secondary:hover { color: #a84e10; }
 .hero-assurance { align-items: center; color: #8995a7; display: flex; font-size: 10px; gap: 7px; margin-top: 28px; }
 .hero-assurance i { color: #4aab82; font-size: 12px; }
@@ -120,7 +120,7 @@ a { text-decoration: none; }
 .feature-orange { background: #fff1e5; color: #ee7a22; }
 .feature-blue { background: #edf3ff; color: #4678c6; }
 .feature-purple { background: #f5efff; color: #8062bf; }
-.feature-card h3 { color: #24324a; font-size: 14px; font-weight: 700; margin: 17px 0 8px; }
+.feature-card h3 { color: #182438; font-size: 14px; font-weight: 700; margin: 17px 0 8px; }
 .feature-card p { color: #7f8b9d; font-size: 11px; line-height: 1.75; margin: 0; max-width: 300px; }
 .feature-card > a { color: #a84e10; display: inline-flex; font-size: 10px; font-weight: 650; gap: 8px; margin-top: 15px; }
 .feature-card > a:hover { color: #843c0a; }

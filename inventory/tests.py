@@ -90,3 +90,25 @@ class StockAdjustmentTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.product.refresh_from_db()
         self.assertEqual(self.product.stock_quantity, 8)
+
+    def test_inventory_search_finds_stocked_items_on_later_pages(self):
+        for index in range(1, 12):
+            Product.objects.create(
+                name=f"Alpha Drink {index:02d}",
+                category=self.product.category,
+                selling_price="3.00",
+                stock_quantity=5,
+                is_stocked=True,
+            )
+        target = Product.objects.create(
+            name="Zebra Tonic",
+            category=self.product.category,
+            selling_price="4.00",
+            stock_quantity=5,
+            is_stocked=True,
+        )
+
+        response = self.client.get(reverse("inventory:inventory"), {"q": "zebra"})
+
+        self.assertEqual(list(response.context["products"]), [target])
+        self.assertEqual(response.context["product_count"], 13)

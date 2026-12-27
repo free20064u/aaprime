@@ -8,8 +8,9 @@ from django.urls import reverse
 
 from common.context import page_context
 from common.audit import record_event
-from common.pagination import paginate
+from common.pagination import paginate, pagination_query
 from products.models import Category, Product
+from products.views import filter_products
 from .forms import StockAdjustmentForm
 from .models import StockMovement
 
@@ -17,19 +18,23 @@ from .models import StockMovement
 @login_required
 def inventory(request):
     """Display inventory stock levels."""
-    products = Product.objects.filter(is_active=True, is_stocked=True).select_related("category")
-    product_page = paginate(request, products)
+    all_products = Product.objects.filter(is_active=True, is_stocked=True).select_related("category")
+    search_query = request.GET.get("q", "").strip()
+    filtered_products = filter_products(all_products, search_query)
+    product_page = paginate(request, filtered_products)
     context = page_context('inventory')
     context.update({
         "products": product_page,
         "page_obj": product_page,
         "categories": Category.objects.all(),
-        "product_count": products.count(),
+        "product_count": all_products.count(),
         "category_count": Category.objects.count(),
-        "low_stock_count": products.filter(stock_quantity__lte=F("reorder_level")).count(),
-        "stock_value": products.aggregate(
+        "low_stock_count": all_products.filter(stock_quantity__lte=F("reorder_level")).count(),
+        "stock_value": all_products.aggregate(
             value=Sum(F("selling_price") * F("stock_quantity"))
         )["value"] or 0,
+        "search_query": search_query,
+        "pagination_query": pagination_query(request),
     })
     return render(request, 'inventory/inventory.html', context)
 
