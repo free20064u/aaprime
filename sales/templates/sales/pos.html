@@ -104,21 +104,8 @@
           <button class="btn btn-primary complete-sale"
                   type="submit"
                   data-complete-sale>Complete sale <span id="completeSaleTotal">GHC 0.00</span></button>
-          <p class="receipt-note"><i class="bi bi-printer"></i>{% if shop_settings.auto_print_receipt %} Receipt prints after payment{% else %} Receipt printing is disabled in settings{% endif %}</p>
-        {% if request.user.is_authenticated %}<button class="btn btn-secondary mt-2"
-                                                      id="printReceiptButton"
-                                                      type="button"
-                                                      data-toast="Receipt will be printed"><i class="bi bi-printer me-2"></i> Print Receipt</button>
-        <script>
-        var printBtn = document.getElementById('printReceiptButton');
-        if (printBtn) {
-          printBtn.addEventListener('click', function() {
-            window.print();
-          });
-        }
-        </script>
-{% else %}
-  <p class="text-muted small">Log in to print receipts</p>{% endif %}
+        
+
 </form>
 </aside>
 </div>
