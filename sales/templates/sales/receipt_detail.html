@@ -1,0 +1,142 @@
+{% extends "common/base.html" %}
+{% load static %}
+{% block page_content %}
+<!-- Print button for receipt -->
+<div class="mt-3 text-end">
+  <button class="btn btn-primary" onclick="window.print()">Print Receipt</button>
+</div>
+
+<!-- Narrow receipt container – fits typical 80 mm receipt paper -->
+<div class="receipt-print p-0">
+  <style>
+    @media print {
+      /* Hide everything except the receipt area */
+      .app-shell,
+      .sidebar,
+      .topbar,
+      .page-heading,
+      .page-content,
+      .toast-container,
+      .app-messages,
+      .brand,
+      .brand-mark,
+      .brand-copy,
+      .shop-label,
+      .side-nav,
+      .support-card,
+      .staff-card,
+      .sidebar-bottom,
+      .topbar-actions,
+      .profile-button,
+      .sidebar-logout-form,
+      .nav-link,
+      .nav-count,
+      .eyebrow,
+      .eyebrow-dot,
+      .heading-tools,
+      .breadcrumb-line,
+      .topbar-divider,
+      .global-search,
+      .notification-button,
+      .profile-copy {
+        display: none !important;
+      }
+      .receipt-print {
+        display: block !important;
+        width: 100%;
+        max-width: 80mm;     /* narrow receipt width (≈ 80 mm ≈ 3 in) */
+        margin: 0 auto;
+        padding: 0.5rem;
+        font-family: "Courier New", monospace;
+        font-size: 9pt;
+        color: #000;
+        background: #fff;
+        border: 1px solid #000;
+      }
+      .receipt-print * {
+        box-sizing: border-box;
+      }
+      .receipt-print hr {
+        border-color: #000;
+        margin: 0.3rem 0;
+      }
+    }
+  </style>
+
+  <!-- Store header – kept narrow -->
+  <div class="row no-gutters mb-2">
+    <div class="col-12 text-center small">
+      <strong>A & A Prime Enterprise</strong><br/>
+      <span class="text-muted">Shop Management System</span>
+    </div>
+  </div>
+
+  <hr class="mb-2" />
+
+  <!-- Receipt metadata -->
+  <div class="row no-gutters mb-1">
+    <div class="col-6 small">#{{ sale.reference }}</div>
+    <div class="col-6 small text-end">{{ sale.date|date:"M d, Y H:i" }}</div>
+  </div>
+  {% if sale.customer %}
+  <div class="row no-gutters mb-1">
+    <div class="col-6 small">Customer:</div>
+    <div class="col-6 small">{{ sale.customer.name }}</div>
+  </div>
+  {% endif %}
+
+  <hr class="mb-2" />
+
+  <!-- Items table – simple 3‑column table, full width -->
+  <table class="table table-borderless mb-2 receipt-items w-100">
+    <thead>
+      <tr>
+        <th style="width:65%">Item</th>
+        <th style="width:15%">Qty</th>
+        <th style="width:20%">Price</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in sale.items.all %}
+      <tr>
+        <td class="small">{{ item.product.name }}</td>
+        <td class="small text-center">{{ item.quantity }}</td>
+        <td class="small text-end">{{ item.total|floatformat:2 }}</td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="3" class="text-center small">No items found.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <!-- Totals row -->
+  <div class="row no-gutters mb-1">
+    <div class="col-6 small text-end">Subtotal:</div>
+    <div class="col-6 small text-end">{{ sale.subtotal|floatformat:2 }}</div>
+  </div>
+  {% if sale.tax %}
+  <div class="row no-gutters mb-1">
+    <div class="col-6 small text-end">Tax:</div>
+    <div class="col-6 small text-end">{{ sale.tax|floatformat:2 }}</div>
+  </div>
+  {% endif %}
+  <div class="row no-gutters mb-1 fw-bold">
+    <div class="col-6 small text-end">Total:</div>
+    <div class="col-6 small text-end">{{ sale.total|floatformat:2 }}</div>
+  </div>
+
+  <hr class="mb-1" />
+
+  <!-- Payment method -->
+  <div class="row no-gutters text-center small mb-1">
+    <div class="col-12">Payment: {{ sale.payment_method }}</div>
+  </div>
+
+  <!-- Footer -->
+  <div class="row no-gutters text-center small">
+    <div class="col-12">Thank you for your purchase!</div>
+  </div>
+</div>
+{% endblock %}

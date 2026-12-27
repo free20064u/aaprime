@@ -1,0 +1,48 @@
+{% extends "common/base.html" %}
+{% block page_content %}
+  <section class="panel receipts-panel">
+    <div class="pos-toolbar">
+      <h2>Receipts History</h2>
+      <a class="btn btn-primary"
+         href="{% url 'sales:pos' %}"
+         >New Sale</a>
+    </div>
+    {% if sales %}
+      <div class="receipts-list">
+        {% for sale in sales %}
+          <a href="{% url 'sales:receipt_detail' sale.reference %}" class="receipt-item">
+            <div class="receipt-header">
+              <span class="receipt-number">#SL-{{ sale.reference }} </span>
+              <span class="receipt-date">{{ sale.created_at|date:"M d, Y" }} </span>
+            </div>
+            <div class="receipt-details">
+              <strong>Customer:</strong> 
+			  {{ sale.customer.name|default:"Cash Customer" }}
+              <br />
+              <strong>Payment:</strong> {{ sale.payment_method }}
+              <br />
+              <strong>Total:</strong> GHC {{ sale.total|floatformat:2 }}
+            </div>
+            <div class="receipt-items">
+              {% for item in items %} • {{ item.name }} × {{ item.quantity }} = GHC
+                {{ item.unit_price|floatformat:2 }}×{{ item.quantity }}
+                <br />
+              {% endfor %}
+            </div>
+            <button class="btn btn-sm btn-outline-primary float-right">Print</button>
+          </a>
+          <hr/>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="text-center py-5">
+        <i class="bi bi-printer text-muted"
+           ></i>
+        <h3>No receipts found</h3>
+        <p class="text-muted">No sales have been recorded yet.</p>
+        <a href="{% url 'sales:pos' %}" class="btn btn-primary">Start First Sale</a>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}
+

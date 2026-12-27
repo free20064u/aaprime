@@ -1,0 +1,27 @@
+{% extends "common/base.html" %}
+{% block page_content %}
+<section class="metric-grid compact-metrics expense-metrics">
+          <article class="metric-card"><div class="metric-top"><span class="metric-icon icon-orange"><i class="bi bi-wallet2"></i></span><span class="trend positive">Today</span></div><span class="metric-label">Expenses Today</span><strong class="metric-value">GHC {{ today_total|floatformat:2 }}</strong><span class="metric-foot">Recorded today</span></article>
+          <article class="metric-card"><div class="metric-top"><span class="metric-icon icon-blue"><i class="bi bi-calendar3"></i></span><span class="metric-note">This month</span></div><span class="metric-label">Monthly Expenses</span><strong class="metric-value">GHC {{ month_total|floatformat:2 }}</strong><span class="metric-foot">Across {{ month_count }} entries</span></article>
+          <article class="metric-card expense-mini-chart"><div class="metric-top"><span class="metric-icon icon-green"><i class="bi bi-graph-down-arrow"></i></span><span class="metric-note">Last 12 days</span></div><span class="metric-label">Expense trend</span><div class="mini-bars" aria-label="Daily expenses over the last 12 days">{% for point in expense_trend %}<i style="height:{{ point.height }}%" title="{{ point.day_label }}: GHC {{ point.amount|floatformat:2 }}"></i>{% endfor %}</div></article>
+        </section>
+        <section class="expense-layout">
+          <article class="panel expense-breakdown">
+            <div class="panel-heading"><div><h2>Category Breakdown</h2><p>How your shop spends</p></div><button class="select-button" type="button" data-toast="Showing this month’s expenses.">This month <i class="bi bi-chevron-down"></i></button></div>
+            <div class="expense-donut-area"><div class="expense-donut" style="background: conic-gradient({{ expense_gradient }})"><div><span>Total expenses</span><strong>GHC {{ month_total|floatformat:2 }}</strong></div></div><div class="payment-legend expense-legend">{% for category in category_breakdown %}<div><span><i class="legend-dot {{ category.tone }}-dot"></i> {{ category.label }}</span><strong>GHC {{ category.amount|floatformat:2 }}</strong></div>{% empty %}<span class="text-muted">No expenses recorded this month.</span>{% endfor %}</div></div>
+          </article>
+          <article class="panel add-expense-panel" id="addExpense"><div class="panel-heading"><div><h2>Add Expense</h2><p>Record a shop expense</p></div><span class="metric-icon icon-orange"><i class="bi bi-plus-lg"></i></span></div>
+            <form id="expenseForm" class="expense-form" method="post">
+              {% csrf_token %}
+              {% if form.non_field_errors %}<div class="alert alert-danger py-2">{{ form.non_field_errors }}</div>{% endif %}
+              <label>Description{{ form.description }}{% for error in form.description.errors %}<span class="text-danger">{{ error }}</span>{% endfor %}</label>
+              <div class="expense-form-row"><label>Category{{ form.category }}{% for error in form.category.errors %}<span class="text-danger">{{ error }}</span>{% endfor %}</label><label>Amount (GHC){{ form.amount }}{% for error in form.amount.errors %}<span class="text-danger">{{ error }}</span>{% endfor %}</label></div>
+              <label>Payment method{{ form.payment_method }}{% for error in form.payment_method.errors %}<span class="text-danger">{{ error }}</span>{% endfor %}</label>
+              <button class="btn btn-primary w-100" type="submit"><i class="bi bi-plus-lg"></i> Save expense</button>
+            </form>
+          </article>
+        </section>
+        <section class="panel table-panel expense-table-panel"><div class="panel-heading"><div><h2>Expense List</h2><p>Recent shop spending</p></div><button class="text-link" type="button" data-toast="Expense list exported."><i class="bi bi-download"></i> Export</button></div>
+          <div class="table-responsive"><table class="table data-table"><thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Payment method</th><th>Amount (GHC)</th></tr></thead><tbody>{% for expense in expenses %}<tr data-table-row><td>{{ expense.date }}</td><td><strong>{{ expense.description }}</strong></td><td><span class="category-tag tag-{{ expense.category_tone }}">{{ expense.category_label }}</span></td><td>{{ expense.payment_method_label }}</td><td><strong>{{ expense.amount|floatformat:2 }}</strong></td></tr>{% empty %}<tr><td colspan="5" class="text-center text-muted py-4">No expenses recorded yet.</td></tr>{% endfor %}</tbody></table></div>{% include "common/partials/pagination.html" with item_label="expenses" %}
+        </section>
+{% endblock %}

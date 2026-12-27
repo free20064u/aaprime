@@ -1,0 +1,30 @@
+{% extends "common/base.html" %}
+{% block page_content %}
+<section class="panel form-page-panel">
+  <div class="panel-heading">
+    <div><h2>{{ form_title }}</h2><p>Enter the details below, then save your changes.</p></div>
+  </div>
+  <form method="post" enctype="multipart/form-data" class="app-data-form">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+    <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+    {% endif %}
+    {% for field in form %}
+      {% if field.is_hidden %}
+        {{ field }}
+      {% else %}
+      <div class="app-form-field">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+        {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+      </div>
+      {% endif %}
+    {% endfor %}
+    <div class="app-form-actions">
+      <a class="btn btn-light" href="{{ cancel_url }}">Cancel</a>
+      <button class="btn btn-primary" type="submit">Save changes</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

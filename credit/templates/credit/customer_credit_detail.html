@@ -1,0 +1,14 @@
+{% extends "common/base.html" %}
+{% block page_content %}
+<section class="metric-grid compact-metrics">
+  <article class="metric-card"><div class="metric-top"><span class="metric-icon icon-purple"><i class="bi bi-person"></i></span><span class="metric-note">{{ customer.phone|default:"No phone number" }}</span></div><span class="metric-label">Customer</span><strong class="metric-value">{{ customer.name }}</strong><span class="metric-foot">{{ customer.location }}</span></article>
+  <article class="metric-card"><div class="metric-top"><span class="metric-icon icon-orange"><i class="bi bi-credit-card"></i></span><span class="metric-note">Open balance</span></div><span class="metric-label">Total Outstanding</span><strong class="metric-value">GHC {{ open_total|floatformat:2 }}</strong><span class="metric-foot">Across all unpaid credit sales</span></article>
+  <article class="metric-card"><div class="metric-top"><span class="metric-icon icon-blue"><i class="bi bi-receipt"></i></span><span class="metric-note">Credit history</span></div><span class="metric-label">Credit Sales</span><strong class="metric-value">{{ accounts|length }}</strong><span class="metric-foot">All recorded credit transactions</span></article>
+</section>
+<section class="panel table-panel">
+  <div class="panel-heading"><div><h2>{{ customer.name }}’s credit details</h2><p>Review every credit sale and its payments.</p></div><a class="btn btn-light btn-sm" href="{% url 'credit:credit' %}"><i class="bi bi-arrow-left"></i> Back to credit sales</a></div>
+  <div class="table-responsive"><table class="table data-table"><thead><tr><th>Sale</th><th>Credit date</th><th>Due date</th><th>Original amount (GHC)</th><th>Paid (GHC)</th><th>Balance (GHC)</th><th>Status</th><th>Action</th></tr></thead><tbody>
+    {% for account in accounts %}<tr><td>{% if account.sale %}{{ account.sale.reference }}{% else %}Manual credit #{{ account.pk }}{% endif %}</td><td>{{ account.last_credit_sale|date:"d M Y" }}</td><td>{{ account.due_date|date:"d M Y" }}</td><td>{{ account.original_amount|floatformat:2 }}</td><td>{{ account.paid_amount|floatformat:2 }}</td><td><strong>{{ account.balance|floatformat:2 }}</strong></td><td><span class="status-pill {% if account.status == 'Overdue' %}status-warning{% elif account.status == 'Due soon' %}status-purple{% elif account.status == 'Paid' %}status-success{% else %}status-success{% endif %}">{{ account.status }}</span></td><td>{% if account.balance > 0 %}<a class="table-action" href="{% url 'credit:record_payment' account.pk %}">Record payment</a>{% else %}<span class="text-muted">Paid</span>{% endif %}</td></tr>{% empty %}<tr><td colspan="8" class="text-center text-muted py-4">No credit sales have been recorded for this customer.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endblock %}

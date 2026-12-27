@@ -1,0 +1,166 @@
+{% extends "common/base.html" %}
+{% block page_content %}
+  <aside class="sidebar-panel">
+    <div class="sidebar-header">
+      <h4>Menu</h4>
+    </div>
+    <ul class="sidebar-nav">
+      <li><a href="{% url 'sales:pos' %}"
+             class="sidebar-link {% if request.resolver_match.url_name == 'pos' %}active{% endif %}">POS</a></li>
+      <li><a href="{% url 'sales:receipts_list' %}"
+             class="sidebar-link {% if request.resolver_match.url_name == 'receipts_list' %}active{% endif %}">Receipts</a></li>
+    </ul>
+  </aside>
+  <div class="pos-layout">
+    <section class="panel pos-products-panel">
+      <div class="pos-toolbar">
+        <label class="product-search">
+          <i class="bi bi-search"></i>
+          <input id="productSearch"
+                 type="search"
+                 placeholder="Search products or scan barcode"></label><button class="icon-button scan-button"
+                                                                               type="button"
+                                                                               data-toast="Camera barcode scanning is ready on your device.">
+            <i class="bi bi-upc-scan"></i>
+          </button>
+        </div>
+        <div class="category-pills">
+          {% for category in categories %}<button type="button"
+                                                  class="category-pill {% if forloop.first %}selected{% endif %}"
+                                                  data-category="{{ category.value }}">{{ category.label }}</button>{% endfor %}
+        </div>
+        <div class="product-grid">
+          {% for product in products %}
+            <button class="product-tile"
+                    type="button"
+                    data-add-product
+                    data-product-id="{{ product.pk }}"
+                    data-name="{{ product.name }}"
+                    data-price="{{ product.selling_price }}"
+                    data-category="{{ product.category.name }}"
+                    data-stock="{{ product.stock_quantity }}"
+                    {% if product.stock_quantity == 0 %}disabled{% endif %}>
+              <span class="drink-art {{ product.color }}">{% if product.image_url %}<img src="{{ product.image_url }}" alt="{{ product.name }}">{% else %}<i class="bi {{ product.icon }}"></i><span>{{ product.name|slice:":1" }}</span>{% endif %}</span>
+              <span class="tile-details"><strong>{{ product.name }}</strong><small>{{ product.category.name }} · {{ product.stock_quantity }} in stock</small><span class="tile-price">GHC {{ product.selling_price|floatformat:2 }} <i class="bi bi-plus-circle-fill"></i></span></span>
+            </button>
+          {% endfor %}
+        </div>
+        <div class="pos-pagination"><span>Showing {{ products|length }} of {{ product_count }} products</span></div>
+      </section>
+      <aside class="panel cart-panel">
+        <form id="checkoutForm" class="checkout-form" method="post">
+          {% csrf_token %}
+          {{ form.items }}{{ form.payment_method }}{{ form.discount }}
+          {% if form.non_field_errors %}<div class="alert alert-danger py-2"
+                                             role="alert">{{ form.non_field_errors }}</div>{% endif %}
+          <div class="cart-header">
+            <div>
+              <h2>Current Sale</h2>
+              <span class="sale-reference">Sale #SL-{{ next_sale_number|stringformat:"05d" }}</span>
+            </div>
+            <button class="more-button"
+                    type="button"
+                    aria-label="Clear sale"
+                    data-clear-cart>
+              <i class="bi bi-trash3"></i>
+            </button>
+          </div>
+          <label class="customer-select"><i class="bi bi-person"></i>{{ form.customer }}<i class="bi bi-chevron-down"></i></label>
+          {% for error in form.customer.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+          <div class="cart-items" id="cartItems">
+            <div class="cart-empty"><span><i class="bi bi-basket2"></i></span><strong>Your sale is empty</strong><small>Select a drink to add it to this sale.</small></div>
+          </div>
+          <div class="cart-summary">
+            <div><span>Subtotal</span><strong id="cartSubtotal">GHC 0.00</strong></div>
+            <div>
+              <span>Discount</span><button class="discount-button"
+                                           type="button"
+                                           data-toast="Discount options are ready.">Add discount</button>
+            </div>
+            <div class="total-row"><span>Total</span><strong id="cartTotal">GHC 0.00</strong></div>
+          </div>
+          <div class="payment-method"><span class="form-label">Payment method</span><div class="payment-options"><button class="payment-option {% if form.payment_method.value == 'cash' %}active{% endif %}"
+                                                                                                                         type="button"
+                                                                                                                         data-payment-method="cash"><i class="bi bi-cash"></i> Cash</button><button class="payment-option {% if form.payment_method.value == 'mobile_money' %}active{% endif %}"
+                                                                                                                                                                                                    type="button"
+                                                                                                                                                                                                    data-payment-method="mobile_money"><i class="bi bi-phone"></i> MoMo</button><button class="payment-option"
+                                                                                                                                                                                                                                                                                        type="button"
+                                                                                                                                                                                                                                                                                        data-payment-method="credit"
+                                                                                                                                                                                                                                                                                        disabled
+                                                                                                                                                                                                                                                                                        title="Select a customer before using credit."><i class="bi bi-credit-card"></i> Credit</button></div></div>
+          <div class="cash-tender" id="cashTender">
+            <label for="amountReceived">Amount received (GHC)</label>
+            <input id="amountReceived"
+                   type="number"
+                   min="0"
+                   step="0.01"
+                   inputmode="decimal"
+                   placeholder="0.00"
+                   autocomplete="off">
+            <div class="cash-balance"
+                 id="cashBalance"
+                 aria-live="polite"><span id="cashBalanceLabel">Change due</span><strong id="cashBalanceAmount">GHC 0.00</strong></div>
+          </div>
+          <button class="btn btn-primary complete-sale"
+                  type="submit"
+                  data-complete-sale>Complete sale <span id="completeSaleTotal">GHC 0.00</span></button>
+          <p class="receipt-note"><i class="bi bi-printer"></i>{% if shop_settings.auto_print_receipt %} Receipt prints after payment{% else %} Receipt printing is disabled in settings{% endif %}</p>
+        {% if request.user.is_authenticated %}<button class="btn btn-secondary mt-2"
+                                                      id="printReceiptButton"
+                                                      type="button"
+                                                      data-toast="Receipt will be printed"><i class="bi bi-printer me-2"></i> Print Receipt</button>
+        <script>
+        var printBtn = document.getElementById('printReceiptButton');
+        if (printBtn) {
+          printBtn.addEventListener('click', function() {
+            window.print();
+          });
+        }
+        </script>
+{% else %}
+  <p class="text-muted small">Log in to print receipts</p>{% endif %}
+</form>
+</aside>
+</div>
+<style>
+  .sidebar-panel {
+    width: 200px;
+    background: #17243b;
+    color: #fff;
+    height: 100vh;
+    position: fixed;
+    left: 0;
+    top: 0;
+    padding: 20px 15px;
+  }
+  .sidebar-header {
+    border-bottom: 1px solid #edf0f4;
+    padding-bottom: 15px;
+    margin-bottom: 20px;
+  }
+  .sidebar-nav {
+    list-style: none;
+    padding: 0;
+  }
+  .sidebar-nav li {
+    margin-bottom: 10px;
+  }
+  .sidebar-link {
+    color: #c4d0e3;
+    text-decoration: none;
+    display: block;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    transition: background .15s, color .15s;
+  }
+  .sidebar-link:hover {
+    background: #173a70;
+    color: #fff;
+  }
+  .sidebar-link.active {
+    background: #f47b20;
+    color: #fff;
+  }
+</style>
+{% endblock %}

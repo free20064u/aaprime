@@ -1,0 +1,69 @@
+{% extends "common/base.html" %}
+{% block page_content %}
+<section class="settings-layout">
+  <nav class="settings-nav" aria-label="Settings sections">
+    <a class="selected" href="#shop"><i class="bi bi-shop"></i> Shop profile</a>
+    <a href="#preferences"><i class="bi bi-sliders"></i> Preferences</a>
+    <a href="#receipt"><i class="bi bi-printer"></i> Receipts</a>
+    <a href="#security"><i class="bi bi-shield-lock"></i> Security</a>
+  </nav>
+
+  <div class="settings-sections">
+    <article class="panel settings-panel" id="shop">
+      <form method="post">
+        {% csrf_token %}<input type="hidden" name="action" value="profile">
+        <div class="panel-heading"><div><h2>Shop profile</h2><p>Business details shown on receipts and reports.</p></div><button class="btn btn-primary btn-sm" type="submit">Save profile</button></div>
+        <div class="settings-form">
+          {% if profile_form.non_field_errors %}<div class="alert alert-danger">{{ profile_form.non_field_errors }}</div>{% endif %}
+          <label>Business name{{ profile_form.business_name }}{% for error in profile_form.business_name.errors %}<small class="text-danger">{{ error }}</small>{% endfor %}</label>
+          <label>Phone number{{ profile_form.phone_number }}{% for error in profile_form.phone_number.errors %}<small class="text-danger">{{ error }}</small>{% endfor %}</label>
+          <label>Shop location{{ profile_form.location }}{% for error in profile_form.location.errors %}<small class="text-danger">{{ error }}</small>{% endfor %}</label>
+          <label>Currency{{ profile_form.currency }}{% for error in profile_form.currency.errors %}<small class="text-danger">{{ error }}</small>{% endfor %}</label>
+        </div>
+      </form>
+    </article>
+
+    <article class="panel settings-panel" id="preferences">
+      <form method="post">
+        {% csrf_token %}<input type="hidden" name="action" value="preferences">
+        <div class="panel-heading"><div><h2>Preferences</h2><p>Set checkout defaults and credit repayment timing.</p></div><button class="btn btn-primary btn-sm" type="submit">Save preferences</button></div>
+        <div class="settings-form">
+          {% if preferences_form.non_field_errors %}<div class="alert alert-danger">{{ preferences_form.non_field_errors }}</div>{% endif %}
+          <label>Default payment method{{ preferences_form.default_payment_method }}{% for error in preferences_form.default_payment_method.errors %}<small class="text-danger">{{ error }}</small>{% endfor %}</label>
+          <label>Credit due period (days){{ preferences_form.credit_due_days }}{% for error in preferences_form.credit_due_days.errors %}<small class="text-danger">{{ error }}</small>{% endfor %}</label>
+          <div class="setting-switch"><span><strong>Offline mode</strong><small>Keep recording sales when the internet is unavailable.</small></span><div class="form-check form-switch">{{ preferences_form.offline_mode }}</div></div>
+        </div>
+      </form>
+    </article>
+
+    <article class="panel settings-panel" id="receipt">
+      <form method="post">
+        {% csrf_token %}<input type="hidden" name="action" value="receipt">
+        <div class="panel-heading"><div><h2>Receipts</h2><p>Control what appears on customer receipts.</p></div><button class="btn btn-primary btn-sm" type="submit">Save receipt settings</button></div>
+        <div class="settings-form receipt-settings-form">
+          {% if receipt_form.non_field_errors %}<div class="alert alert-danger">{{ receipt_form.non_field_errors }}</div>{% endif %}
+          <label class="settings-wide">Receipt footer{{ receipt_form.receipt_footer }}{% for error in receipt_form.receipt_footer.errors %}<small class="text-danger">{{ error }}</small>{% endfor %}</label>
+          <div class="setting-switch"><span><strong>Show phone number</strong><small>Include the shop phone number on receipts.</small></span><div class="form-check form-switch">{{ receipt_form.receipt_show_phone }}</div></div>
+          <div class="setting-switch"><span><strong>Show shop location</strong><small>Include the shop location on receipts.</small></span><div class="form-check form-switch">{{ receipt_form.receipt_show_location }}</div></div>
+          <div class="setting-switch"><span><strong>Automatically print receipts</strong><small>Show the print prompt after a completed sale.</small></span><div class="form-check form-switch">{{ receipt_form.auto_print_receipt }}</div></div>
+          <aside class="receipt-preview"><strong>{{ shop_settings.business_name }}</strong>{% if shop_settings.receipt_show_phone and shop_settings.phone_number %}<span>{{ shop_settings.phone_number }}</span>{% endif %}{% if shop_settings.receipt_show_location and shop_settings.location %}<span>{{ shop_settings.location }}</span>{% endif %}<hr><span>Sample sale · {{ shop_settings.currency }} 0.00</span><hr><small>{{ shop_settings.receipt_footer }}</small></aside>
+        </div>
+      </form>
+    </article>
+
+    <article class="panel settings-panel" id="security">
+      <form method="post">
+        {% csrf_token %}<input type="hidden" name="action" value="password">
+        <div class="panel-heading"><div><h2>Security</h2><p>Change your password without signing out of this device.</p></div><button class="btn btn-primary btn-sm" type="submit">Update password</button></div>
+        <div class="settings-form security-form">
+          {% if password_form.non_field_errors %}<div class="alert alert-danger">{{ password_form.non_field_errors }}</div>{% endif %}
+          <label>Current password{{ password_form.old_password }}{% for error in password_form.old_password.errors %}<small class="text-danger">{{ error }}</small>{% endfor %}</label>
+          <label>New password{{ password_form.new_password1 }}{% for error in password_form.new_password1.errors %}<small class="text-danger">{{ error }}</small>{% endfor %}</label>
+          <label>Confirm new password{{ password_form.new_password2 }}{% for error in password_form.new_password2.errors %}<small class="text-danger">{{ error }}</small>{% endfor %}</label>
+          <div class="security-note"><i class="bi bi-shield-check"></i><span>Your password must meet the account security requirements. You will remain signed in after changing it.</span></div>
+        </div>
+      </form>
+    </article>
+  </div>
+</section>
+{% endblock %}

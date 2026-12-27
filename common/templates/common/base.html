@@ -1,0 +1,177 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#0b2858">
+        <title>{{ page_title }} · A &amp; A Prime Enterprise</title>
+        <link rel="stylesheet"
+              href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}">
+        <link rel="stylesheet"
+              href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
+        <link rel="stylesheet" href="{% static 'common/css/workspace.css' %}">
+    </head>
+    <body data-page="{{ page }}">
+        <div class="app-shell">
+            <div class="sidebar-scrim" data-sidebar-close></div>
+            <aside class="sidebar" id="appSidebar">
+                <a class="brand" href="{% url 'dashboard:dashboard' %}">
+                    <span class="brand-mark">A<span>&amp;</span>A</span>
+                    <span class="brand-copy"><strong>A &amp; A Prime</strong><small>Enterprise POS</small></span>
+                </a>
+                <div class="shop-label">SHOP MANAGEMENT</div>
+                <nav class="side-nav" aria-label="Main navigation">
+                    {% for item in nav_items %}
+                        <a class="nav-link {% if page == item.key %}active{% endif %}"
+                           href="{% url item.url_name %}">
+                            <i class="bi {{ item.icon }}"></i><span>{{ item.label }}</span>
+                            {% if item.key == "inventory" and low_stock_count %}
+                                <span class="nav-count"
+                                      aria-label="{{ low_stock_count }} products at or below reorder level">{{ low_stock_count }}</span>
+                            {% endif %}
+                        </a>
+                    {% endfor %}
+                </nav>
+                <div class="sidebar-bottom">
+                    <div class="support-card">
+                        <span class="support-icon"><i class="bi bi-headset"></i></span>
+                        <strong>Need help?</strong>
+                        <span>We’re here to support you.</span>
+                        <a href="tel:+233302000000">Contact support <i class="bi bi-arrow-up-right"></i></a>
+                    </div>
+                    <div class="staff-card">
+                        <span class="avatar avatar-orange">{{ request.user.email|default:request.user.username|slice:":2"|upper }}</span>
+                        <span class="staff-details"><strong>{{ request.user.get_full_name|default:request.user.email|default:request.user.username }}</strong><small>Signed in</small></span>
+                    </div>
+                    <form class="sidebar-logout-form"
+                          method="post"
+                          action="{% url 'accounts:logout' %}">
+                        {% csrf_token %}
+                        <button class="sidebar-logout"
+                                type="submit"><i class="bi bi-box-arrow-right"></i> Log out</button>
+                    </form>
+                    <div class="offline-label"><span></span> Offline ready</div>
+                </div>
+            </aside>
+            <main class="main-area">
+                <header class="topbar">
+                    <button class="icon-button mobile-menu"
+                            type="button"
+                            aria-label="Open navigation"
+                            data-sidebar-toggle>
+                        <i class="bi bi-list"></i>
+                    </button>
+                    <div class="breadcrumb-line"><span>A &amp; A Prime Enterprise</span><i class="bi bi-chevron-right"></i><strong>{{ page_title }}</strong></div>
+                    <div class="topbar-actions">
+                        <label class="global-search">
+                            <i class="bi bi-search"></i>
+                            <input id="globalSearch"
+                                   type="search"
+                                   placeholder="Search products, sales..."
+                                   aria-label="Search">
+                            <kbd>⌘ K</kbd>
+                        </label>
+                        <button class="icon-button notification-button"
+                                type="button"
+                                aria-label="Notifications"
+                                data-toast="You’re all caught up.">
+                            <i class="bi bi-bell"></i><span class="notification-dot"></span>
+                        </button>
+                        <span class="topbar-divider"></span>
+                        <form class="topbar-logout-form"
+                              method="post"
+                              action="{% url 'accounts:logout' %}">
+                            {% csrf_token %}
+                            <button class="profile-button"
+                                    type="submit"
+                                    aria-label="Log out {{ request.user.get_full_name|default:request.user.email|default:request.user.username }}">
+                                <span class="avatar avatar-blue">{{ request.user.email|default:request.user.username|slice:":2"|upper }}</span>
+                                <span class="profile-copy"><strong>{{ request.user.get_full_name|default:request.user.email|default:request.user.username }}</strong><small>Signed in</small></span>
+                                <i class="bi bi-box-arrow-right"></i>
+                            </button>
+                        </form>
+                    </div>
+                </header>
+                <div class="page-content">
+                    {% if messages %}
+                        <div class="app-messages" role="status">
+                            {% for message in messages %}<div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show"
+                                                              role="alert">{{ message }}<button type="button"
+                                                                                                class="btn-close"
+                                                                                                data-bs-dismiss="alert"
+                                                                                                aria-label="Close"></button></div>{% endfor %}
+                        </div>
+                    {% endif %}
+                    <div class="page-heading">
+                        <div>
+                            <div class="eyebrow">A &amp; A PRIME ENTERPRISE <span class="eyebrow-dot"></span> ASANKARE</div>
+                            <h1>{{ page_title }}</h1>
+                            <p>{{ page_subtitle }}</p>
+                        </div>
+                        <div class="heading-tools">
+                            <button type="button"
+                                    class="btn btn-light date-button"
+                                    data-toast="Showing today · {{ today|date:'j M Y' }}">
+                                <i class="bi bi-calendar3"></i><span>{{ today|date:"j M Y" }}</span><i class="bi bi-chevron-down"></i>
+                            </button>
+                            {% if page == "pos" and not hide_header_action %}
+                                <a class="btn btn-primary"
+                                   href="{% url 'sales:pos' %}"><i class="bi bi-plus-lg"></i> New sale</a>
+                            {% elif page == "expenses" and not hide_header_action %}
+                                <a class="btn btn-primary"
+                                   href="#addExpense"><i class="bi bi-plus-lg"></i> Add expense</a>
+                            {% elif page == "users" and not hide_header_action %}
+                                <a class="btn btn-primary"
+                                   href="{% url 'team:member_create' %}"><i class="bi bi-person-plus"></i> Add user</a>
+                            {% elif page == "reports" %}
+                                <form class="report-period-filter"
+                                      method="get"
+                                      action="{% url 'reports:reports' %}">
+                                    <label for="reportPeriod">Report period</label>
+                                    <select id="reportPeriod" name="period" class="form-select">
+                                        <option value="daily"
+                                                {% if selected_period == "daily" %}selected{% endif %}>Daily</option>
+                                        <option value="weekly"
+                                                {% if selected_period == "weekly" %}selected{% endif %}>Weekly</option>
+                                        <option value="monthly"
+                                                {% if selected_period == "monthly" %}selected{% endif %}>Monthly</option>
+                                        <option value="yearly"
+                                                {% if selected_period == "yearly" %}selected{% endif %}>Yearly</option>
+                                    </select>
+                                    <button class="btn btn-primary" type="submit">View report</button>
+                                </form>
+                            {% elif page == "products" and not hide_header_action %}
+                                <a class="btn btn-light"
+                                   href="{% url 'products:categories' %}"><i class="bi bi-tags"></i> Manage categories</a>
+                                <a class="btn btn-primary"
+                                   href="{% url 'products:create' %}"><i class="bi bi-plus-lg"></i> Add product</a>
+                            {% elif page == "credit" and not hide_header_action %}
+                                <a class="btn btn-primary"
+                                   href="{% url 'credit:customer_create' %}"><i class="bi bi-person-plus"></i> Add customer</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% block page_content %}{% endblock %}
+                </div>
+            </main>
+        </div>
+        <div class="toast-container position-fixed bottom-0 end-0 p-3">
+            <div id="appToast"
+                 class="toast align-items-center border-0"
+                 role="status"
+                 aria-live="polite"
+                 aria-atomic="true">
+                <div class="d-flex">
+                    <div class="toast-body"><i class="bi bi-check-circle-fill"></i><span id="toastMessage">Done.</span></div>
+                    <button type="button"
+                            class="btn-close me-2 m-auto"
+                            data-bs-dismiss="toast"
+                            aria-label="Close"></button>
+                </div>
+            </div>
+        </div>
+        <script src="{% static 'vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+        <script src="{% static 'common/js/workspace.js' %}"></script>
+    </body>
+</html>
