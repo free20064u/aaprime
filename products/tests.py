@@ -223,3 +223,32 @@ class ProductViewTests(TestCase):
 
         self.assertEqual(list(response.context["products"]), [])
         self.assertContains(response, "No products match")
+
+    def test_products_page_edit_link_allows_renaming_and_toggling_stocked(self):
+        product = Product.objects.create(
+            name="Old Name",
+            category=self.category,
+            selling_price="4.00",
+            cost_price="2.50",
+            is_stocked=False,
+        )
+
+        list_response = self.client.get(reverse("products:products"))
+        self.assertContains(list_response, f'href="{reverse("products:edit", args=(product.pk,))}"')
+
+        response = self.client.post(reverse("products:edit", args=(product.pk,)), {
+            "name": "New Name",
+            "category": self.category.pk,
+            "pack_size": product.pack_size,
+            "selling_price": "4.00",
+            "cost_price": "2.50",
+            "reorder_level": "8",
+            "is_stocked": "on",
+            "color": "water",
+            "icon": "bi-cup-straw",
+        })
+
+        self.assertRedirects(response, reverse("products:products"))
+        product.refresh_from_db()
+        self.assertEqual(product.name, "New Name")
+        self.assertTrue(product.is_stocked)

@@ -458,7 +458,7 @@
     context.font = "9px Segoe UI, sans-serif";
     context.textBaseline = "middle";
     context.strokeStyle = "#eef1f5";
-    context.fillStyle = "#4f5d70";
+    context.fillStyle = "#4b5563";
     context.lineWidth = 1;
     for (let index = 0; index <= tickCount; index += 1) {
       const value = axisMaximum - step * index;

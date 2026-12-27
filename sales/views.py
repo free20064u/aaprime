@@ -34,9 +34,10 @@ def receipts_list(request):
             'customer': sale.customer,
             'payment_method': sale.payment_method,
         })
-    context = {
+    context = page_context("receipts")
+    context.update({
         'sales': sale_data,
-    }
+    })
     return render(request, 'sales/receipts_list.html', context)
 
 
@@ -44,9 +45,10 @@ def receipts_list(request):
 def receipt_detail(request, reference):
     """Display details of a specific receipt."""
     sale = get_object_or_404(Sale, reference=reference)
-    context = {
+    context = page_context("receipts")
+    context.update({
         'sale': sale,
-    }
+    })
     return render(request, 'sales/receipt_detail.html', context)
 
 

@@ -73,7 +73,7 @@ class CustomUser(AbstractUser):
 
     class Meta:
         db_table = "auth_user"
-        constraints = [
+        constraints = [  # noqa: RUF012
             models.UniqueConstraint(
                 Lower("email"),
                 name="acct_user_email_ci_uniq",

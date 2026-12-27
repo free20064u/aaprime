@@ -103,12 +103,23 @@
                         >{% else %}<span class="status-pill status-success">In stock</span>{% endif %}
                     </td>
                     <td>
+                        {% if page == "inventory" %}
+                        <a
+                            class="more-button"
+                            href="{% url 'inventory:adjust_stock' %}?product={{ product.pk }}"
+                            aria-label="Edit stock and price for {{ product.name }}"
+                            title="Edit stock and price"
+                            ><i class="bi bi-pencil-square"></i
+                        ></a>
+                        {% else %}
                         <a
                             class="more-button"
                             href="{% url 'products:edit' product.pk %}"
-                            aria-label="Adjust stock for {{ product.name }}"
-                            ><i class="bi bi-box-arrow-in-down"></i
+                            aria-label="Edit {{ product.name }}"
+                            title="Edit product"
+                            ><i class="bi bi-pencil-square"></i
                         ></a>
+                        {% endif %}
                     </td>
                 </tr>
                 {% empty %}
