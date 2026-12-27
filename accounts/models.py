@@ -67,7 +67,7 @@ class CustomUser(AbstractUser):
         related_query_name="user",
         verbose_name="user permissions",
     )
-
+    objects = CustomUserManager()
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = []
 
