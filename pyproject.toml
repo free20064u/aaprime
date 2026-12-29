@@ -4,7 +4,7 @@ indent = 4
 max_line_length = 120
 format_js = true
 format_css = true
-ignore = "H006, H013, H021
+ignore = "H006, H013, H021"
 
 
 [tool.ruff]
