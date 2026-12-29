@@ -1,5 +1,4 @@
-{% extends "accounts/base.html" %} {% block title %}Sign in{% endblock %} {% block heading %}Welcome
-back{% endblock %} {% block intro %}Sign in to manage your shop and continue where you left off.{%endblock %} {% block content %}
+{% extends "accounts/base.html" %} {% block title %}Sign in{% endblock %} {% block heading %}Welcome back{% endblock %} {% block intro %}Sign in to manage your shop and continue where you left off.{% endblock %} {% block content %}
 <form method="post" class="auth-form">
     {% csrf_token %} {% if form.non_field_errors %}
     <div class="auth-error-summary" role="alert">

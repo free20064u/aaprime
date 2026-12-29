@@ -1,6 +1,4 @@
-{% extends "accounts/base.html" %} {% block title %}Create account{% endblock %} {% block
-heading%}Create your account{% endblock %} {% block intro %}Set up your sign-in details to access
-the shop workspace.{% endblock %} {% block content %}
+{% extends "accounts/base.html" %} {% block title %}Create account{% endblock %} {% block heading %}Create your account{% endblock %} {% block intro %}Set up your sign-in details to access the shop workspace.{% endblock %} {% block content %}
 <form method="post" class="auth-form">
     {% csrf_token %} {% if form.non_field_errors %}
     <div class="auth-error-summary" role="alert">
@@ -31,9 +29,8 @@ the shop workspace.{% endblock %} {% block content %}
     </div>
     <div class="auth-field">
         <label for="{{ form.password1.id_for_label }}">Password</label>
-        {{ form.password1 }} {% if form.password1.help_text %}<span class="auth-help"
-            >{{ form.password1.help_text|safe }}</span
-        >{% endif %} {% for error in form.password1.errors %}<span class="auth-field-error"
+        {{ form.password1 }} {% if form.password1.help_text %}<span class="auth-help">{{ form.password1.help_text }}</span>{% endif %} {% for error in form.password1.errors %}<span
+            class="auth-field-error"
             >{{ error }}</span
         >{% endfor %}
     </div>

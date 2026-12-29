@@ -78,7 +78,7 @@
   <!-- Receipt metadata -->
   <div class="row no-gutters mb-1">
     <div class="col-6 small">#{{ sale.reference }}</div>
-    <div class="col-6 small text-end">{{ sale.date|date:"M d, Y H:i" }}</div>
+    <div class="col-6 small text-end">{{ sale.created_at|date:"M d, Y H:i" }}</div>
   </div>
   {% if sale.customer %}
   <div class="row no-gutters mb-1">
