@@ -1,7 +1,6 @@
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 
-from django.contrib.auth.decorators import login_required
 from django.db.models import DecimalField, ExpressionWrapper, F, Q, Sum
 from django.db.models.functions import TruncDate, TruncHour, TruncMonth
 from django.shortcuts import render
@@ -9,6 +8,7 @@ from django.utils import timezone
 
 from common.charts import conic_gradient
 from common.context import page_context
+from common.permissions import ROLE_SALESPERSON, get_user_role, member_required
 from expenses.models import Expense
 from products.models import Product
 from sales.models import Sale, SaleItem
@@ -35,41 +35,86 @@ def _axis_labels(labels):
     ]
 
 
-@login_required
+@member_required
 def reports(request):
     """Generate sales and financial reports."""
     today = timezone.localdate()
     selected_period = request.GET.get("period", "monthly")
     if selected_period not in ("daily", "weekly", "monthly", "yearly"):
         selected_period = "monthly"
+    selected_year = today.year
+
+    # Allow selecting a specific day/month/year
+    selected_date = today
     if selected_period == "daily":
-        period_start = today
-        period_label = today.strftime("%d %b %Y")
-        period_description = "Today"
-        chart_description = "Today's sales and profit by hour"
+        date_param = request.GET.get("date")
+        if date_param:
+            try:
+                selected_date = datetime.strptime(date_param, "%Y-%m-%d").date()
+            except ValueError:
+                selected_date = today
+        else:
+            selected_date = today
+        period_start = selected_date
+        period_end = selected_date
+        period_label = selected_date.strftime("%d %b %Y")
+        period_description = "Selected day"
+        chart_description = "Sales and profit by hour"
     elif selected_period == "weekly":
         period_start = today - timedelta(days=today.weekday())
+        period_end = today
         period_label = f"Week to date · {period_start:%d %b} – {today:%d %b %Y}"
         period_description = "This week to date"
         chart_description = "Sales and profit this week · by day"
     elif selected_period == "yearly":
-        period_start = date(today.year, 1, 1)
-        period_label = f"Year to date · {today.year}"
-        period_description = "This year to date"
+        year_param = request.GET.get("year")
+        try:
+            selected_year = int(year_param) if year_param else today.year
+        except ValueError:
+            selected_year = today.year
+        period_start = date(selected_year, 1, 1)
+        if selected_year == today.year:
+            period_end = today
+        else:
+            period_end = date(selected_year, 12, 31)
+        period_label = f"Year {selected_year}"
+        period_description = f"Year {selected_year}"
         chart_description = "Sales and profit this year · by month"
     else:
-        period_start = today.replace(day=1)
-        period_label = today.strftime("%B %Y")
-        period_description = "This month to date"
+        month_param = request.GET.get("month")
+        try:
+            if month_param:
+                selected_month = datetime.strptime(month_param, "%Y-%m").date()
+            else:
+                selected_month = today.replace(day=1)
+        except ValueError:
+            selected_month = today.replace(day=1)
+        period_start = selected_month.replace(day=1)
+        if period_start.year == today.year and period_start.month == today.month:
+            period_end = today
+        else:
+            # last day of the selected month
+            if period_start.month == 12:
+                period_end = date(period_start.year, 12, 31)
+            else:
+                period_end = date(period_start.year, period_start.month + 1, 1) - timedelta(days=1)
+        period_label = selected_month.strftime("%B %Y")
+        period_description = selected_month.strftime("%B %Y")
         chart_description = "Sales and profit this month · by day"
+
+    user_role = get_user_role(request.user)
+    cashier_filter = {}
+    if user_role == ROLE_SALESPERSON:
+        cashier_filter["cashier"] = request.user
 
     period_expenses = Expense.objects.filter(
         created_at__date__gte=period_start,
-        created_at__date__lte=today,
+        created_at__date__lte=period_end,
     )
     period_sales = Sale.objects.filter(
         created_at__date__gte=period_start,
-        created_at__date__lte=today,
+        created_at__date__lte=period_end,
+        **cashier_filter,
     ).exclude(status=Sale.Status.VOID)
     revenue = period_sales.aggregate(total=Sum("total"))["total"] or Decimal("0.00")
     item_costs = SaleItem.objects.filter(sale__in=period_sales).aggregate(
@@ -128,8 +173,9 @@ def reports(request):
             "sale_items__quantity",
             filter=Q(
                 sale_items__sale__created_at__date__gte=period_start,
-                sale_items__sale__created_at__date__lte=today,
+                sale_items__sale__created_at__date__lte=period_end,
                 sale_items__sale__status__in=(Sale.Status.COMPLETED, Sale.Status.CREDIT),
+                **({f"sale_items__sale__cashier": request.user} if user_role == ROLE_SALESPERSON else {}),
             ),
         )
     ).filter(units_sold__gt=0).order_by("-units_sold", "name")[:4]
@@ -169,11 +215,11 @@ def reports(request):
         ])
     else:
         if selected_period == "yearly":
-            period_dates = [date(today.year, month, 1) for month in range(1, today.month + 1)]
+            period_dates = [date(selected_year, month, 1) for month in range(1, 13)]
             trunc_function = TruncMonth
             period_format = "%b"
         else:
-            day_count = (today - period_start).days + 1
+            day_count = (period_end - period_start).days + 1
             period_dates = [period_start + timedelta(days=index) for index in range(day_count)]
             trunc_function = TruncDate
             period_format = "%d %b" if selected_period == "weekly" else "%d"
@@ -233,5 +279,12 @@ def reports(request):
         "chart_description": chart_description,
         "selected_period": selected_period,
         "chart_axis_labels": chart_axis_labels,
+        "user_role": user_role,
+        "period_sales_count": period_sales.count(),
+        "your_sales_total": revenue if user_role == ROLE_SALESPERSON else Decimal("0.00"),
+        "selected_date": period_start.strftime("%Y-%m-%d") if selected_period == "daily" else "",
+        "selected_month": period_start.strftime("%Y-%m") if selected_period == "monthly" else "",
+        "selected_year": selected_year if selected_period == "yearly" else today.year,
+        "year_range": list(range(today.year - 5, today.year + 1)),
     })
     return render(request, 'reports/reports.html', context)

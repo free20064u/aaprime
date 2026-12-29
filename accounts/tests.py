@@ -1,4 +1,4 @@
---from django.contrib.auth import get_user_model
+from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.test import override_settings
 from django.urls import reverse
@@ -39,9 +39,9 @@ class AccountFlowTests(TestCase):
             'password': password,
         })
 
-        self.assertRedirects(response, reverse('dashboard:dashboard'))
-        dashboard_response = self.client.get(reverse('dashboard:dashboard'))
-        self.assertEqual(dashboard_response.status_code, 200)
+        self.assertRedirects(response, reverse('sales:pos'))
+        pos_response = self.client.get(reverse('sales:pos'))
+        self.assertEqual(pos_response.status_code, 200)
         self.assertContains(
             dashboard_response,
             f'action="{reverse("accounts:logout")}"',

@@ -11,13 +11,16 @@
         <link rel="stylesheet"
               href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
         <link rel="stylesheet" href="{% static 'common/css/workspace.css' %}">
+    <link rel="icon" href="{% static 'logo/favicon.ico' %}">
+    <link rel="apple-touch-icon" href="{% static 'logo/aa-prime-logo-180x180.png' %}">
     </head>
     <body data-page="{{ page }}">
         <div class="app-shell">
             <div class="sidebar-scrim" data-sidebar-close></div>
             <aside class="sidebar" id="appSidebar">
-                <a class="brand" href="{% url 'dashboard:dashboard' %}">
-                    <span class="brand-mark">A<span>&amp;</span>A</span>
+                <a class="brand"
+                   href="{% if user_role == 'salesperson' %}{% url 'sales:pos' %}{% else %}{% url 'dashboard:dashboard' %}{% endif %}">
+                    <span class="brand-mark"><img src="{% static 'logo/aa-prime-logo-transparent.png' %}" alt="A &amp; A Prime" /></span>
                     <span class="brand-copy"><strong>A &amp; A Prime</strong><small>Enterprise POS</small></span>
                 </a>
                 <div class="shop-label">SHOP MANAGEMENT</div>

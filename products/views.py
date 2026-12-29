@@ -1,5 +1,4 @@
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
 from django.db.models import F, Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -7,6 +6,7 @@ from django.urls import reverse
 from common.audit import record_event
 from common.context import page_context
 from common.pagination import paginate, pagination_query
+from common.permissions import full_access_required
 
 from .forms import CategoryForm, ProductForm
 from .models import Category, Product
@@ -23,7 +23,7 @@ def filter_products(queryset, search_query):
     )
 
 
-@login_required
+@full_access_required
 def products(request):
     """Display product catalogue."""
     all_products = Product.objects.filter(is_active=True).select_related("category")
@@ -50,7 +50,7 @@ def products(request):
     return render(request, 'products/products.html', context)
 
 
-@login_required
+@full_access_required
 def categories(request):
     """Manage product categories."""
     form = CategoryForm(request.POST or None)
@@ -77,7 +77,7 @@ def categories(request):
     return render(request, "products/categories.html", context)
 
 
-@login_required
+@full_access_required
 def product_create(request):
     """Create a new product."""
     form = ProductForm(request.POST or None, request.FILES or None)
@@ -102,7 +102,7 @@ def product_create(request):
     })
 
 
-@login_required
+@full_access_required
 def product_edit(request, pk):
     """Edit a product."""
     product = get_object_or_404(Product, pk=pk)

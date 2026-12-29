@@ -73,6 +73,15 @@ class Command(BaseCommand):
             "Juice": "products/juice.jpg",
             "Malt": "products/malt.jpg",
         }
+        static_image_by_name = {
+            "Voltic Water 500ml": "drink_images/nero_water_500ml.png",
+            "Verna Water 500ml": "drink_images/peeva_water_500ml.png",
+            "Bel Aqua Water 500ml": "drink_images/peeva_water_750ml.png",
+            "Rush Energy 250ml": "drink_images/rush_energy.png",
+            "Beta Malt 330ml": "drink_images/beta_malt.png",
+            "Coca-Cola 330ml": "drink_images/bigoo_cola.png",
+            "Malt Guinness 330ml": "drink_images/bel_chocolate_malt.png",
+        }
         for item in PRODUCTS:
             price = Decimal(item["price"])
             name = item["name"]
@@ -95,6 +104,11 @@ class Command(BaseCommand):
             if not product.image and (Path(settings.MEDIA_ROOT) / image_name).is_file():
                 product.image.name = image_name
                 product.save(update_fields=("image", "updated_at"))
+            if not product.static_image:
+                static_image = static_image_by_name.get(name, "")
+                if static_image:
+                    product.static_image = static_image
+                    product.save(update_fields=("static_image", "updated_at"))
             products[name] = product
         return products
 

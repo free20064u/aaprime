@@ -5,145 +5,110 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b2858">
-  <title>A &amp; A Prime Enterprise · Shop management made simple</title>
+  <title>A &amp; A Prime Enterprise · Drinks &amp; Refreshments</title>
   <link rel="stylesheet" href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}">
   <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
   <link rel="stylesheet" href="{% static 'common/css/home.css' %}">
+  <link rel="icon" href="{% static 'logo/favicon.ico' %}">
+  <link rel="apple-touch-icon" href="{% static 'logo/aa-prime-logo-180x180.png' %}">
 </head>
 <body class="landing-page">
-  <header class="landing-header">
-    <nav class="landing-nav navbar navbar-expand-lg" aria-label="Main navigation">
-      <a class="landing-brand" href="{% url 'home' %}">
-        <span class="brand-mark">A<span>&amp;</span>A</span>
-        <span class="brand-copy"><strong>A &amp; A Prime</strong><small>Enterprise POS</small></span>
+  <header class="shop-header">
+    <div class="shop-nav">
+      <a class="shop-brand" href="{% url 'home' %}">
+        <span class="brand-mark"><img src="{% static 'logo/aa-prime-logo-transparent.png' %}" alt="A &amp; A Prime" /></span>
+        <span class="brand-copy"><strong>A &amp; A Prime</strong><small>Enterprise</small></span>
       </a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#landingMenu" aria-controls="landingMenu" aria-expanded="false" aria-label="Toggle navigation">
-        <i class="bi bi-list"></i>
-      </button>
-      <div class="collapse navbar-collapse" id="landingMenu">
-        <div class="landing-nav-links ms-auto">
-          <a href="#features">Features</a>
-          <a href="#why-prime">Why A&amp;A Prime</a>
-          {% if user.is_authenticated %}
-          <a class="btn btn-primary landing-nav-cta" href="{% url 'dashboard:dashboard' %}">Go to dashboard <i class="bi bi-arrow-right"></i></a>
-          <form class="landing-logout-form" method="post" action="{% url 'accounts:logout' %}">
-            {% csrf_token %}
-            <button type="submit">Log out <i class="bi bi-box-arrow-right"></i></button>
-          </form>
-          {% else %}
-          <a class="landing-signin" href="{% url 'accounts:login' %}">Sign in</a>
-          <a class="btn btn-primary landing-nav-cta" href="{% url 'accounts:register' %}">Get started <i class="bi bi-arrow-right"></i></a>
-          {% endif %}
-        </div>
+      <nav class="shop-links"></nav>
+      <div class="shop-actions">
+        {% if user.is_authenticated %}
+          <a class="btn shop-cta" href="{% if user_role == 'salesperson' %}{% url 'sales:pos' %}{% else %}{% url 'dashboard:dashboard' %}{% endif %}">Dashboard <i class="bi bi-arrow-right"></i></a>
+        {% else %}
+          <a class="shop-signin" href="{% url 'accounts:login' %}">Sign in</a>
+          <a class="btn shop-cta" href="{% url 'accounts:register' %}">Get started</a>
+        {% endif %}
       </div>
-    </nav>
+    </div>
   </header>
 
   <main>
-    <section class="landing-hero">
-      <div class="hero-inner">
-        <div class="hero-copy">
-          <span class="hero-kicker"><span></span> YOUR SHOP, RUNNING BETTER</span>
-          <h1>Everything in your shop, <span>under control.</span></h1>
-          <p class="hero-description">Sell faster, keep stock in check and know where your money goes. One simple workspace, built for the way local shops work.</p>
-          <div class="hero-actions">
+    <section class="shop-hero">
+      <div class="shop-hero-inner">
+        <div class="shop-hero-copy">
+          <span class="shop-kicker">FRESH DRINKS · ASANKARE</span>
+          <h1>Refresh your day with <span>every sip.</span></h1>
+          <p>Quality water, energy, juice, malt and soft drinks — served fresh at A &amp; A Prime Enterprise.</p>
+          <div class="shop-hero-actions">
+            <a class="btn shop-btn-primary" href="#contact">Visit us <i class="bi bi-arrow-right"></i></a>
+            <a class="shop-btn-secondary" href="#about">About us</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="about" id="about">
+      <div class="section-inner about-inner">
+        <div class="about-copy">
+          <span class="section-kicker">ABOUT US</span>
+          <h2>Your neighbourhood drinks shop.</h2>
+          <p>A &amp; A Prime Enterprise is your go-to spot for cold, refreshing drinks in Asankare. We stock water, energy, juice, malt and soft drinks — always fresh, always affordable.</p>
+          <p>Visit us on the Accra-Kumasi road or reach out anytime.</p>
+        </div>
+        <div class="about-visual">
+          <img src="{% static 'logo/aa-prime-logo-transparent.png' %}" alt="A &amp; A Prime Enterprise" />
+        </div>
+      </div>
+    </section>
+
+    <section class="contact" id="contact">
+      <div class="section-inner">
+        <div class="contact-card">
+          <h2>Visit us</h2>
+          <p>A &amp; A Prime Enterprise — Asankare, Accra-Kumasi road.</p>
+          <div class="contact-grid">
+            <div class="contact-item">
+              <i class="bi bi-geo-alt-fill"></i>
+              <div>
+                <strong>Address</strong>
+                <span>Asankare, Accra-Kumasi road</span>
+              </div>
+            </div>
+            <div class="contact-item">
+              <i class="bi bi-telephone-fill"></i>
+              <div>
+                <strong>Phone</strong>
+                <span>+233 24 000 0000</span>
+              </div>
+            </div>
+            <div class="contact-item">
+              <i class="bi bi-clock-fill"></i>
+              <div>
+                <strong>Hours</strong>
+                <span>Daily 8:00am – 8:00pm</span>
+              </div>
+            </div>
+          </div>
+          <div class="contact-actions">
+            <a class="btn shop-btn-primary" href="tel:+233240000000"><i class="bi bi-telephone"></i> Call now</a>
             {% if user.is_authenticated %}
-            <a class="btn btn-primary hero-primary" href="{% url 'dashboard:dashboard' %}">Open your dashboard <i class="bi bi-arrow-right"></i></a>
+              <a class="shop-btn-secondary" href="{% if user_role == 'salesperson' %}{% url 'sales:pos' %}{% else %}{% url 'dashboard:dashboard' %}{% endif %}">Dashboard</a>
             {% else %}
-            <a class="btn btn-primary hero-primary" href="{% url 'accounts:register' %}">Get started <i class="bi bi-arrow-right"></i></a>
-            <a class="hero-secondary" href="{% url 'accounts:login' %}">Sign in to your account</a>
+              <a class="shop-btn-secondary" href="{% url 'accounts:login' %}">Staff sign in</a>
             {% endif %}
           </div>
-          <div class="hero-assurance"><i class="bi bi-check-circle-fill"></i> Simple to use <span></span><i class="bi bi-check-circle-fill"></i> Ready for your team</div>
-        </div>
-
-        <div class="hero-preview" aria-label="Preview of the A and A Prime shop dashboard">
-          <div class="preview-glow"></div>
-          <div class="preview-window">
-            <div class="preview-topbar">
-              <span class="preview-dots"><i></i><i></i><i></i></span>
-              <span>A &amp; A PRIME <span class="preview-separator">/</span> OVERVIEW</span>
-              <span class="preview-live"><i></i> TODAY</span>
-            </div>
-            <div class="preview-content">
-              <div class="preview-heading"><div><small>GOOD MORNING</small><strong>Here’s your shop today</strong></div><span class="preview-date"><i class="bi bi-calendar3"></i> 19 Dec</span></div>
-              <div class="preview-metrics">
-                <article class="preview-metric"><span class="metric-icon orange"><i class="bi bi-cash-stack"></i></span><small>Today’s sales</small><strong>GHC 2,847.50</strong><span class="metric-positive"><i class="bi bi-arrow-up-right"></i> 12.5%</span></article>
-                <article class="preview-metric"><span class="metric-icon blue"><i class="bi bi-receipt"></i></span><small>Transactions</small><strong>186</strong><span class="metric-caption">Today</span></article>
-                <article class="preview-metric"><span class="metric-icon amber"><i class="bi bi-box-seam"></i></span><small>Low stock</small><strong>3 items</strong><span class="metric-caption">Need attention</span></article>
-              </div>
-              <div class="preview-panels">
-                <article class="preview-panel sales-panel">
-                  <div class="preview-panel-heading"><span><strong>Sales overview</strong><small>Revenue through the day</small></span><i class="bi bi-three-dots"></i></div>
-                  <div class="sales-chart" aria-hidden="true">
-                    <span style="height:25%"></span><span style="height:39%"></span><span style="height:31%"></span><span style="height:56%"></span><span style="height:46%"></span><span style="height:70%"></span><span style="height:58%"></span><span style="height:88%"></span><span style="height:67%"></span><span style="height:100%"></span><span style="height:76%"></span><span style="height:91%"></span>
-                  </div>
-                  <div class="chart-labels"><span>8am</span><span>12pm</span><span>4pm</span><span>8pm</span></div>
-                </article>
-                <article class="preview-panel stock-panel">
-                  <div class="preview-panel-heading"><span><strong>Stock alerts</strong><small>Restock reminders</small></span><span class="alert-count">3</span></div>
-                  <div class="stock-preview-row"><span class="stock-thumb aqua"><i class="bi bi-droplet-fill"></i></span><span><strong>Bel Aqua Water</strong><small>6 units left</small></span><i class="bi bi-chevron-right"></i></div>
-                  <div class="stock-preview-row"><span class="stock-thumb rush"><i class="bi bi-lightning-charge-fill"></i></span><span><strong>Rush Energy</strong><small>5 units left</small></span><i class="bi bi-chevron-right"></i></div>
-                </article>
-              </div>
-              <div class="preview-footer"><i class="bi bi-shield-check"></i> Your shop at a glance <span>Updated just now</span></div>
-            </div>
-          </div>
-          <div class="floating-note"><span class="float-icon"><i class="bi bi-check-lg"></i></span><span><strong>Sale completed</strong><small>GHC 56.00 · just now</small></span></div>
-        </div>
-      </div>
-      <div class="hero-bottom"><span>MADE FOR LOCAL RETAIL</span><i class="bi bi-dot"></i><span>BUILT FOR EVERYDAY BUSINESS</span><i class="bi bi-dot"></i><span>READY WHEN YOU ARE</span></div>
-    </section>
-
-    <section class="features-section" id="features">
-      <div class="section-inner">
-        <div class="section-heading">
-          <span class="section-kicker">LESS GUESSWORK. MORE GOOD DAYS.</span>
-          <h2>One place to run your shop.</h2>
-          <p>Keep the daily essentials connected, so you can spend less time counting and more time serving customers.</p>
-        </div>
-        <div class="feature-grid">
-          <article class="feature-card">
-            <span class="feature-icon feature-orange"><i class="bi bi-bag-check"></i></span>
-            <h3>Sales that keep moving</h3>
-            <p>Ring up orders quickly, choose a payment method and keep every transaction easy to find.</p>
-            <a href="{% url 'accounts:login' %}">Explore sales <i class="bi bi-arrow-right"></i></a>
-          </article>
-          <article class="feature-card">
-            <span class="feature-icon feature-blue"><i class="bi bi-box-seam"></i></span>
-            <h3>Stock you can trust</h3>
-            <p>See what’s on hand, spot low items early and make restocking a little less stressful.</p>
-            <a href="{% url 'accounts:login' %}">Explore inventory <i class="bi bi-arrow-right"></i></a>
-          </article>
-          <article class="feature-card">
-            <span class="feature-icon feature-purple"><i class="bi bi-graph-up-arrow"></i></span>
-            <h3>A clearer picture</h3>
-            <p>Bring sales, credit, expenses and reports together to understand how your shop is doing.</p>
-            <a href="{% url 'accounts:login' %}">See your overview <i class="bi bi-arrow-right"></i></a>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="closing-section" id="why-prime">
-      <div class="closing-inner">
-        <div><span class="section-kicker">A BETTER WAY TO KEEP TRACK</span><h2>Make room for what matters: growing your business.</h2></div>
-        <div class="closing-action">
-          <p>Bring your team and daily shop operations into one easy-to-use workspace.</p>
-          {% if user.is_authenticated %}
-          <a class="btn btn-primary hero-primary" href="{% url 'dashboard:dashboard' %}">Go to dashboard <i class="bi bi-arrow-right"></i></a>
-          {% else %}
-          <a class="btn btn-primary hero-primary" href="{% url 'accounts:register' %}">Create your account <i class="bi bi-arrow-right"></i></a>
-          {% endif %}
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="landing-footer">
-    <a class="landing-brand" href="{% url 'home' %}"><span class="brand-mark">A<span>&amp;</span>A</span><span class="brand-copy"><strong>A &amp; A Prime</strong><small>Enterprise POS</small></span></a>
-    <span>© 2026 A &amp; A Prime Enterprise <i class="bi bi-dot"></i> Asankare</span>
-    <a href="{% url 'accounts:login' %}">Secure shop access <i class="bi bi-arrow-up-right"></i></a>
+  <footer class="shop-footer">
+    <div class="footer-inner">
+      <a class="shop-brand" href="{% url 'home' %}">
+        <span class="brand-mark"><img src="{% static 'logo/aa-prime-logo-transparent.png' %}" alt="A &amp; A Prime" /></span>
+        <span class="brand-copy"><strong>A &amp; A Prime</strong><small>Enterprise</small></span>
+      </a>
+      <span class="footer-copy">© 2026 A &amp; A Prime Enterprise · Asankare</span>
+    </div>
   </footer>
   <script src="{% static 'vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
 </body>

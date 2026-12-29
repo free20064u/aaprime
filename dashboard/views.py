@@ -1,6 +1,5 @@
 from datetime import timedelta
 
-from django.contrib.auth.decorators import login_required
 from django.db.models import F, Q, Sum
 from django.db.models.functions import TruncHour
 from django.shortcuts import render
@@ -9,13 +8,14 @@ from django.utils import timezone
 from common.charts import conic_gradient
 from common.context import page_context
 from common.pagination import paginate
+from common.permissions import full_access_required
 from credit.models import CreditAccount
 from expenses.models import Expense
 from products.models import Product
 from sales.models import Sale
 
 
-@login_required
+@full_access_required
 def dashboard(request):
     today = timezone.localdate()
     yesterday = today - timedelta(days=1)

@@ -1,13 +1,13 @@
-from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.shortcuts import redirect, render
 from django.db.models import F, Sum
+from django.shortcuts import redirect, render
 from django.urls import reverse
 
-from common.context import page_context
 from common.audit import record_event
+from common.context import page_context
+from common.permissions import full_access_required
 from common.pagination import paginate, pagination_query
 from products.models import Category, Product
 from products.views import filter_products
@@ -15,7 +15,7 @@ from .forms import StockAdjustmentForm
 from .models import StockMovement
 
 
-@login_required
+@full_access_required
 def inventory(request):
     """Display inventory stock levels."""
     all_products = Product.objects.filter(is_active=True, is_stocked=True).select_related("category")
@@ -39,7 +39,7 @@ def inventory(request):
     return render(request, 'inventory/inventory.html', context)
 
 
-@login_required
+@full_access_required
 def adjust_stock(request):
     """Adjust stock levels and pricing for a product."""
     initial_product_id = request.GET.get("product")

@@ -1,13 +1,13 @@
 from datetime import timedelta
 from decimal import Decimal
 
-from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
+from common.permissions import ROLE_SALESPERSON, full_access_required, get_user_role, member_required
 from common.context import page_context
 from common.audit import record_event
 from credit.models import CreditAccount, Customer
@@ -18,8 +18,13 @@ from .forms import CheckoutForm
 from .models import Sale, SaleItem
 
 
+@member_required
 def receipts_list(request):
-    sales = Sale.objects.all().order_by('-created_at')
+    user_role = get_user_role(request.user)
+    if user_role == ROLE_SALESPERSON:
+        sales = Sale.objects.filter(cashier=request.user).order_by('-created_at')
+    else:
+        sales = Sale.objects.all().order_by('-created_at')
     sale_data = []
     for sale in sales:
         items = []
@@ -41,10 +46,14 @@ def receipts_list(request):
     return render(request, 'sales/receipts_list.html', context)
 
 
-@login_required
+@member_required
 def receipt_detail(request, reference):
     """Display details of a specific receipt."""
-    sale = get_object_or_404(Sale, reference=reference)
+    user_role = get_user_role(request.user)
+    if user_role == ROLE_SALESPERSON:
+        sale = get_object_or_404(Sale, reference=reference, cashier=request.user)
+    else:
+        sale = get_object_or_404(Sale, reference=reference)
     context = page_context("receipts")
     context.update({
         'sale': sale,
@@ -52,7 +61,7 @@ def receipt_detail(request, reference):
     return render(request, 'sales/receipt_detail.html', context)
 
 
-@login_required
+@member_required
 def pos(request):
     """Point of sale interface for recording sales."""
     shop_settings, _ = ShopSettings.objects.get_or_create(pk=1)

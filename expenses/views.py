@@ -2,22 +2,22 @@ from datetime import date
 from datetime import timedelta
 from decimal import Decimal
 
-from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.db.models import Sum
 from django.db.models.functions import TruncDate
 from django.shortcuts import redirect, render
 from django.utils import timezone
 
-from common.context import page_context
 from common.audit import record_event
 from common.charts import conic_gradient
+from common.context import page_context
 from common.pagination import paginate
+from common.permissions import full_access_required
 from .forms import ExpenseForm
 from .models import Expense
 
 
-@login_required
+@full_access_required
 def expenses(request):
     """Record and track business expenses."""
     form = ExpenseForm(request.POST or None)

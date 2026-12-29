@@ -12,11 +12,13 @@
             href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}"
         />
         <link rel="stylesheet" href="{% static 'accounts/css/auth.css' %}" />
+  <link rel="icon" href="{% static 'logo/favicon.ico' %}" />
+  <link rel="apple-touch-icon" href="{% static 'logo/aa-prime-logo-180x180.png' %}" />
     </head>
     <body class="auth-page">
         <main class="auth-shell">
             <a class="auth-brand" href="{% url 'home' %}">
-                <span class="brand-mark">A<span>&amp;</span>A</span>
+                <span class="brand-mark"><img src="{% static 'logo/aa-prime-logo-transparent.png' %}" alt="A &amp; A Prime" /></span>
                 <span><strong>A & A Prime</strong><small>Enterprise POS</small></span>
             </a>
             <section class="auth-card">

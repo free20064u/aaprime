@@ -1,6 +1,5 @@
 from decimal import Decimal
 
-from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.db import transaction
 from django.db.models import Max, Min, Sum
@@ -8,14 +7,15 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 
-from common.context import page_context
 from common.audit import record_event
+from common.context import page_context
 from common.pagination import paginate
+from common.permissions import full_access_required
 from .forms import CreditPaymentForm, CustomerForm
 from .models import CreditAccount, CreditPayment, Customer
 
 
-@login_required
+@full_access_required
 def credit(request):
     accounts = CreditAccount.objects.filter(balance__gt=0).select_related("customer")
     customers = Customer.objects.filter(credit_accounts__balance__gt=0).annotate(
@@ -42,7 +42,7 @@ def credit(request):
     return render(request, 'credit/credit.html', context)
 
 
-@login_required
+@full_access_required
 def customer_credit_detail(request, pk):
     customer = get_object_or_404(Customer, pk=pk)
     accounts = customer.credit_accounts.select_related("sale").prefetch_related("payments")
@@ -57,7 +57,7 @@ def customer_credit_detail(request, pk):
     return render(request, "credit/customer_credit_detail.html", context)
 
 
-@login_required
+@full_access_required
 def customer_create(request):
     form = CustomerForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
@@ -81,7 +81,7 @@ def customer_create(request):
     })
 
 
-@login_required
+@full_access_required
 def record_payment(request, pk):
     account = get_object_or_404(
         CreditAccount.objects.select_related("customer"),

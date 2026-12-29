@@ -1,13 +1,13 @@
-from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
 
 from common.context import page_context
 from common.pagination import paginate
+from common.permissions import full_access_required
 from team.models import TeamMember
 from .models import AuditEvent
 
 
-@login_required
+@full_access_required
 def audit(request):
     """Display audit log of shop activities."""
     event_page = paginate(request, AuditEvent.objects.select_related("actor"))

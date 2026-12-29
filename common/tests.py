@@ -36,6 +36,12 @@ class WorkspacePageTests(TestCase):
             email="workspace@example.com",
             password="test-password",
         )
+        TeamMember.objects.create(
+            email=self.user.email,
+            name="Workspace User",
+            role=TeamMember.Role.ADMIN,
+            user=self.user,
+        )
 
     def test_workspace_pages_require_login(self):
         for route_name in WORKSPACE_ROUTES:

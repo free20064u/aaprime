@@ -13,6 +13,7 @@ from credit.models import CreditAccount, Customer
 from inventory.models import StockMovement
 from products.models import Category, Product
 from shop_settings.models import ShopSettings
+from team.models import TeamMember
 from .models import Sale
 
 
@@ -23,6 +24,12 @@ class SaleCheckoutTests(TestCase):
             username="sales-user",
             email="sales@example.com",
             password="test-password",
+        )
+        TeamMember.objects.create(
+            email=user.email,
+            name="Sales User",
+            role=TeamMember.Role.ADMIN,
+            user=user,
         )
         self.client.force_login(user)
         category = Category.objects.create(name="Water", slug="water")

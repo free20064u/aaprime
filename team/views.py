@@ -1,6 +1,5 @@
-from django.contrib.auth.decorators import login_required
-from django.contrib.auth import get_user_model
 from django.contrib import messages
+from django.contrib.auth import get_user_model
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -9,11 +8,12 @@ from django.utils import timezone
 from common.audit import record_event
 from common.context import page_context
 from common.pagination import paginate
+from common.permissions import full_access_required
 from .forms import TeamMemberForm
 from .models import TeamMember
 
 
-@login_required
+@full_access_required
 def users(request):
     """Display list of team members."""
     team_page = paginate(request, TeamMember.objects.select_related("user"))
@@ -31,7 +31,7 @@ def users(request):
     return render(request, 'team/users.html', context)
 
 
-@login_required
+@full_access_required
 def member_create(request):
     """Create a new team member."""
     form = TeamMemberForm(request.POST or None)
@@ -58,7 +58,7 @@ def member_create(request):
     })
 
 
-@login_required
+@full_access_required
 def member_edit(request, pk):
     """Edit a team member."""
     member = get_object_or_404(TeamMember, pk=pk)

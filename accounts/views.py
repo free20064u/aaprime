@@ -1,7 +1,9 @@
 from django.contrib import messages
 from django.contrib.auth.views import LoginView, LogoutView
 from django.shortcuts import redirect, render
+from django.urls import reverse
 
+from common.permissions import ROLE_SALESPERSON, get_user_role
 from .forms import EmailAuthenticationForm, RegistrationForm
 
 
@@ -18,9 +20,14 @@ def register(request):
 
 
 class EmailLoginView(LoginView):
-    template_name = 'accounts/login.html'
+    template_name = "accounts/login.html"
     authentication_form = EmailAuthenticationForm
     redirect_authenticated_user = True
+
+    def get_success_url(self):
+        if get_user_role(self.request.user) == ROLE_SALESPERSON:
+            return reverse("sales:pos")
+        return super().get_success_url()
 
 
 class AccountLogoutView(LogoutView):

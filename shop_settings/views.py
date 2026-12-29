@@ -1,4 +1,3 @@
-from django.contrib.auth.decorators import login_required
 from django.contrib.auth import update_session_auth_hash
 from django.contrib import messages
 from django.shortcuts import redirect, render
@@ -6,6 +5,7 @@ from django.urls import reverse
 
 from common.audit import record_event
 from common.context import page_context
+from common.permissions import full_access_required
 from .forms import (
     AccountPasswordChangeForm,
     PreferencesForm,
@@ -15,7 +15,7 @@ from .forms import (
 from .models import ShopSettings
 
 
-@login_required
+@full_access_required
 def settings(request):
     """Configure shop settings."""
     shop_settings, _ = ShopSettings.objects.get_or_create(pk=1)
