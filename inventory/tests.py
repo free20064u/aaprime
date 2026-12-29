@@ -90,3 +90,83 @@ class StockAdjustmentTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.product.refresh_from_db()
         self.assertEqual(self.product.stock_quantity, 8)
+
+    def test_inventory_search_finds_stocked_items_on_later_pages(self):
+        for index in range(1, 12):
+            Product.objects.create(
+                name=f"Alpha Drink {index:02d}",
+                category=self.product.category,
+                selling_price="3.00",
+                stock_quantity=5,
+                is_stocked=True,
+            )
+        target = Product.objects.create(
+            name="Zebra Tonic",
+            category=self.product.category,
+            selling_price="4.00",
+            stock_quantity=5,
+            is_stocked=True,
+        )
+
+        response = self.client.get(reverse("inventory:inventory"), {"q": "zebra"})
+
+        self.assertEqual(list(response.context["products"]), [target])
+        self.assertEqual(response.context["product_count"], 13)
+
+    def test_inventory_edit_link_targets_adjust_stock_for_product(self):
+        response = self.client.get(reverse("inventory:inventory"))
+
+        self.assertContains(
+            response,
+            f'href="{reverse("inventory:adjust_stock")}?product={self.product.pk}"',
+        )
+
+    def test_adjust_stock_updates_price_when_decreasing_stock(self):
+        response = self.client.post(reverse("inventory:adjust_stock"), {
+            "product": self.product.pk,
+            "direction": "remove",
+            "quantity": 2,
+            "reason": "Damaged packs",
+            "cost_price": "2.50",
+            "selling_price": "4.00",
+        })
+
+        self.assertRedirects(response, reverse("inventory:inventory"))
+        self.product.refresh_from_db()
+        self.assertEqual(self.product.stock_quantity, 3)
+        self.assertEqual(str(self.product.cost_price), "2.50")
+        self.assertEqual(str(self.product.selling_price), "4.00")
+        self.assertEqual(StockMovement.objects.get(product=self.product).quantity_change, -2)
+
+    def test_adjust_stock_allows_price_update_without_changing_quantity(self):
+        response = self.client.post(reverse("inventory:adjust_stock"), {
+            "product": self.product.pk,
+            "direction": "add",
+            "quantity": 0,
+            "reason": "",
+            "cost_price": "2.20",
+            "selling_price": "3.50",
+        })
+
+        self.assertRedirects(response, reverse("inventory:inventory"))
+        self.product.refresh_from_db()
+        self.assertEqual(self.product.stock_quantity, 5)
+        self.assertEqual(str(self.product.cost_price), "2.20")
+        self.assertEqual(str(self.product.selling_price), "3.50")
+        self.assertEqual(StockMovement.objects.count(), 0)
+        self.assertEqual(AuditEvent.objects.filter(title="Product price updated").count(), 1)
+
+    def test_adjust_stock_requires_reason_when_quantity_changes(self):
+        response = self.client.post(reverse("inventory:adjust_stock"), {
+            "product": self.product.pk,
+            "direction": "add",
+            "quantity": 2,
+            "reason": "",
+            "cost_price": "2.00",
+            "selling_price": "3.00",
+        })
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("reason", response.context["form"].errors)
+        self.product.refresh_from_db()
+        self.assertEqual(self.product.stock_quantity, 5)

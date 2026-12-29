@@ -1,6 +1,6 @@
 from django.test import RequestFactory, SimpleTestCase
 
-from .pagination import PAGE_SIZE, paginate
+from .pagination import PAGE_SIZE, paginate, pagination_query
 
 
 class PaginationTests(SimpleTestCase):
@@ -19,3 +19,8 @@ class PaginationTests(SimpleTestCase):
         page = paginate(self.factory.get("/", {"page": "invalid"}), list(range(12)))
 
         self.assertEqual(page.number, 1)
+
+    def test_pagination_query_excludes_page_and_blank_params(self):
+        request = self.factory.get("/", {"q": "water", "page": "2", "empty": ""})
+
+        self.assertEqual(pagination_query(request), "q=water")

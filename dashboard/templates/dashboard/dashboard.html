@@ -1,62 +1,187 @@
-{% extends "common/base.html" %}
-{% block page_content %}
+{% extends "common/base.html" %} {% block page_content %}
 <section class="metric-grid dashboard-metrics" aria-label="Today's key figures">
-          <article class="metric-card">
-            <div class="metric-top"><span class="metric-icon icon-orange"><i class="bi bi-cash-stack"></i></span><span class="trend positive"><i class="bi bi-arrow-up-right"></i> Today</span></div>
-            <span class="metric-label">Today’s Sales</span><strong class="metric-value">GHC {{ sales_today_total|floatformat:2 }}</strong><span class="metric-foot">Recorded sales today</span>
-          </article>
-          <article class="metric-card">
-            <div class="metric-top"><span class="metric-icon icon-blue"><i class="bi bi-receipt"></i></span><span class="trend positive"><i class="bi bi-arrow-up-right"></i> Today</span></div>
-            <span class="metric-label">Transactions</span><strong class="metric-value">{{ transactions_today }}</strong><span class="metric-foot">Completed today</span>
-          </article>
-          <article class="metric-card">
-            <div class="metric-top"><span class="metric-icon icon-amber"><i class="bi bi-credit-card"></i></span><span class="metric-note">{{ credit_customer_count }} customers</span></div>
-            <span class="metric-label">Credit Outstanding</span><strong class="metric-value">GHC {{ credit_total|floatformat:2 }}</strong><span class="metric-foot">Awaiting payment</span>
-          </article>
-          <article class="metric-card">
-            <div class="metric-top"><span class="metric-icon icon-purple"><i class="bi bi-wallet2"></i></span><span class="metric-note">Today</span></div>
-            <span class="metric-label">Expenses Today</span><strong class="metric-value">GHC {{ expenses_today_total|floatformat:2 }}</strong><span class="metric-foot">Across {{ expenses_today_count }} expenses</span>
-          </article>
-        </section>
+    <article class="metric-card">
+        <div class="metric-top">
+            <span class="metric-icon icon-orange"><i class="bi bi-cash-stack"></i></span
+            ><span class="trend positive"><i class="bi bi-arrow-up-right"></i> Today</span>
+        </div>
+        <span class="metric-label">Today’s Sales</span
+        ><strong class="metric-value">GHC {{ sales_today_total|floatformat:2 }}</strong
+        ><span class="metric-foot">Recorded sales today</span>
+    </article>
+    <article class="metric-card">
+        <div class="metric-top">
+            <span class="metric-icon icon-blue"><i class="bi bi-receipt"></i></span
+            ><span class="trend positive"><i class="bi bi-arrow-up-right"></i> Today</span>
+        </div>
+        <span class="metric-label">Transactions</span
+        ><strong class="metric-value">{{ transactions_today }}</strong
+        ><span class="metric-foot">Completed today</span>
+    </article>
+    <article class="metric-card">
+        <div class="metric-top">
+            <span class="metric-icon icon-amber"><i class="bi bi-credit-card"></i></span
+            ><span class="metric-note">{{ credit_customer_count }} customers</span>
+        </div>
+        <span class="metric-label">Credit Outstanding</span
+        ><strong class="metric-value">GHC {{ credit_total|floatformat:2 }}</strong
+        ><span class="metric-foot">Awaiting payment</span>
+    </article>
+    <article class="metric-card">
+        <div class="metric-top">
+            <span class="metric-icon icon-purple"><i class="bi bi-wallet2"></i></span
+            ><span class="metric-note">Today</span>
+        </div>
+        <span class="metric-label">Expenses Today</span
+        ><strong class="metric-value">GHC {{ expenses_today_total|floatformat:2 }}</strong
+        ><span class="metric-foot">Across {{ expenses_today_count }} expenses</span>
+    </article>
+</section>
 
-        <section class="dashboard-charts">
-          <article class="panel sales-overview">
-            <div class="panel-heading"><div><h2>Sales Overview</h2><p>Revenue for today · by hour</p></div><button class="select-button" type="button" data-toast="Showing today’s sales.">Today <i class="bi bi-chevron-down"></i></button></div>
-            <div class="chart-legend"><span><i class="legend-dot orange-dot"></i> Revenue</span><span><i class="legend-dot pale-dot"></i> Previous day</span></div>
-            <div class="chart-wrap"><canvas class="line-chart" data-chart="sales" data-values="{{ sales_chart_values|join:',' }}" data-previous-values="{{ previous_sales_chart_values|join:',' }}" aria-label="Sales by hour chart"></canvas></div>
-            <div class="chart-axis"><span>8am</span><span>10am</span><span>12pm</span><span>2pm</span><span>4pm</span><span>6pm</span></div>
-          </article>
-          <article class="panel payment-panel">
-            <div class="panel-heading"><div><h2>Payment Split</h2><p>How customers paid today</p></div><button class="more-button" aria-label="More payment options" data-toast="Payment method breakdown"><i class="bi bi-three-dots"></i></button></div>
-            <div class="payment-content"><div class="donut-chart" style="background: conic-gradient({{ payment_gradient }})"><div><strong>GHC {{ payment_total|floatformat:2 }}</strong><span>Total sales</span></div></div>
-              <div class="payment-legend">{% for payment in payment_split %}<div><span><i class="legend-dot {{ payment.tone }}"></i> {{ payment.label }}</span><strong>{{ payment.percent }}%</strong></div>{% endfor %}</div>
+<section class="dashboard-charts">
+    <article class="panel sales-overview">
+        <div class="panel-heading">
+            <div>
+                <h2>Sales Overview</h2>
+                <p>Revenue for today · by hour</p>
             </div>
-          </article>
-        </section>
+            <button class="select-button" type="button" data-toast="Showing today’s sales.">
+                Today <i class="bi bi-chevron-down"></i>
+            </button>
+        </div>
+        <div class="chart-legend">
+            <span><i class="legend-dot orange-dot"></i> Revenue</span
+            ><span><i class="legend-dot pale-dot"></i> Previous day</span>
+        </div>
+        <div class="chart-wrap">
+            <canvas
+                class="line-chart"
+                data-chart="sales"
+                data-values="{{ sales_chart_values|join:',' }}"
+                data-previous-values="{{ previous_sales_chart_values|join:',' }}"
+                aria-label="Sales by hour chart"
+            ></canvas>
+        </div>
+        <div class="chart-axis">
+            <span>8am</span><span>10am</span><span>12pm</span><span>2pm</span><span>4pm</span
+            ><span>6pm</span>
+        </div>
+    </article>
+    <article class="panel payment-panel">
+        <div class="panel-heading">
+            <div>
+                <h2>Payment Split</h2>
+                <p>How customers paid today</p>
+            </div>
+            <button
+                class="more-button"
+                aria-label="More payment options"
+                data-toast="Payment method breakdown"
+            >
+                <i class="bi bi-three-dots"></i>
+            </button>
+        </div>
+        <div class="payment-content">
+            <div class="donut-chart" style="background: conic-gradient({{ payment_gradient }})">
+                <div>
+                    <strong>GHC {{ payment_total|floatformat:2 }}</strong><span>Total sales</span>
+                </div>
+            </div>
+            <div class="payment-legend">
+                {% for payment in payment_split %}
+                <div>
+                    <span><i class="legend-dot {{ payment.tone }}"></i> {{ payment.label }}</span
+                    ><strong>{{ payment.percent }}%</strong>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </article>
+</section>
 
-        <section class="dashboard-lower">
-          <article class="panel list-panel">
-            <div class="panel-heading"><div><h2>Top Selling Local Drinks</h2><p>Best performers this week</p></div><a class="text-link" href="{% url 'products:products' %}">View all <i class="bi bi-arrow-right"></i></a></div>
-            <div class="top-product-list">
-              {% for product in products %}
-              <div class="top-product-row"><span class="mini-product {{ product.color }}">{% if product.image_url %}<img src="{{ product.image_url }}" alt="{{ product.name }}">{% else %}<i class="bi {{ product.icon }}"></i>{% endif %}</span><span class="product-name"><strong>{{ product.name }}</strong><small>{{ product.category.name }}</small></span><div class="product-bar" role="img" aria-label="{{ product.units_sold }} units sold"><span style="width:{{ product.sales_bar_width }}%"></span></div><strong class="small-amount">{{ product.units_sold }} sold</strong></div>
-              {% empty %}<p class="text-muted p-3">No product sales this week.</p>
-              {% endfor %}
+<section class="dashboard-lower">
+    <article class="panel list-panel">
+        <div class="panel-heading">
+            <div>
+                <h2>Top Selling Local Drinks</h2>
+                <p>Best performers this week</p>
             </div>
-          </article>
-          <article class="panel low-stock-panel">
-            <div class="panel-heading"><div><h2>Low Stock</h2><p>Items that need your attention</p></div><a class="text-link" href="{% url 'inventory:inventory' %}">View all <i class="bi bi-arrow-right"></i></a></div>
-            <div class="stock-alert-list">
-              {% for product in low_stock_products %}
-              <div class="stock-alert-row"><span class="mini-product {{ product.color }}">{% if product.image_url %}<img src="{{ product.image_url }}" alt="{{ product.name }}">{% else %}<i class="bi {{ product.icon }}"></i>{% endif %}</span><span class="product-name"><strong>{{ product.name }}</strong><small>{{ product.stock_quantity }} left in stock</small></span><a class="badge-action" href="{% url 'inventory:adjust_stock' %}?product={{ product.pk }}">Restock</a></div>
-              {% endfor %}
+            <a class="text-link" href="{% url 'products:products' %}"
+                >View all <i class="bi bi-arrow-right"></i
+            ></a>
+        </div>
+        <div class="top-product-list">
+            {% for product in products %}
+            <div class="top-product-row">
+                <span class="mini-product {{ product.color }}"
+                    >{% if product.image_url %}<img
+                        src="{{ product.image_url }}"
+                        alt="{{ product.name }}"
+                    />{% else %}<i class="bi {{ product.icon }}"></i>{% endif %}</span
+                ><span class="product-name"
+                    ><strong>{{ product.name }}</strong
+                    ><small>{{ product.category.name }}</small></span
+                >
+                <div
+                    class="product-bar"
+                    role="img"
+                    aria-label="{{ product.units_sold }} units sold"
+                >
+                    <span style="width:{{ product.sales_bar_width }}%"></span>
+                </div>
+                <strong class="small-amount">{{ product.units_sold }} sold</strong>
             </div>
-            <a class="stock-footer" href="{% url 'inventory:inventory' %}"><i class="bi bi-exclamation-triangle-fill"></i> {{ low_stock_products|length }} items are running low <span>Review stock <i class="bi bi-arrow-right"></i></span></a>
-          </article>
-        </section>
-        <section class="panel recent-sales-panel">
-          <div class="panel-heading"><div><h2>Recent Sales</h2><p>Your latest shop transactions</p></div><a class="text-link" href="{% url 'reports:reports' %}">View all sales <i class="bi bi-arrow-right"></i></a></div>
-          {% include "sales/partials/sales_table.html" %}
-          {% include "common/partials/pagination.html" with item_label="recent sales" %}
-        </section>
+            {% empty %}
+            <p class="text-muted p-3">No product sales this week.</p>
+            {% endfor %}
+        </div>
+    </article>
+    <article class="panel low-stock-panel">
+        <div class="panel-heading">
+            <div>
+                <h2>Low Stock</h2>
+                <p>Items that need your attention</p>
+            </div>
+            <a class="text-link" href="{% url 'inventory:inventory' %}"
+                >View all <i class="bi bi-arrow-right"></i
+            ></a>
+        </div>
+        <div class="stock-alert-list">
+            {% for product in low_stock_products %}
+            <div class="stock-alert-row">
+                <span class="mini-product {{ product.color }}"
+                    >{% if product.image_url %}<img
+                        src="{{ product.image_url }}"
+                        alt="{{ product.name }}"
+                    />{% else %}<i class="bi {{ product.icon }}"></i>{% endif %}</span
+                ><span class="product-name"
+                    ><strong>{{ product.name }}</strong
+                    ><small>{{ product.stock_quantity }} left in stock</small></span
+                ><a
+                    class="badge-action"
+                    href="{% url 'inventory:adjust_stock' %}?product={{ product.pk }}"
+                    >Restock</a
+                >
+            </div>
+            {% endfor %}
+        </div>
+        <a class="stock-footer" href="{% url 'inventory:inventory' %}"
+            ><i class="bi bi-exclamation-triangle-fill"></i> {{ low_stock_products|length }} items
+            are running low <span>Review stock <i class="bi bi-arrow-right"></i></span
+        ></a>
+    </article>
+</section>
+<section class="panel recent-sales-panel">
+    <div class="panel-heading">
+        <div>
+            <h2>Recent Sales</h2>
+            <p>Your latest shop transactions</p>
+        </div>
+        <a class="text-link" href="{% url 'reports:reports' %}"
+            >View all sales <i class="bi bi-arrow-right"></i
+        ></a>
+    </div>
+    {% include "sales/partials/sales_table.html" %} {% include "common/partials/pagination.html"
+    with item_label="recent sales" %}
+</section>
 {% endblock %}

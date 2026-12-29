@@ -1,35 +1,51 @@
-from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.db.models import F, Sum
+from django.contrib.auth.decorators import login_required
+from django.db.models import F, Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
 from common.audit import record_event
 from common.context import page_context
-from common.pagination import paginate
+from common.pagination import paginate, pagination_query
+
 from .forms import CategoryForm, ProductForm
 from .models import Category, Product
+
+
+def filter_products(queryset, search_query):
+    """Filter products matching a search term across name, category, and pack size."""
+    if not search_query:
+        return queryset
+    return queryset.filter(
+        Q(name__icontains=search_query)
+        | Q(category__name__icontains=search_query)
+        | Q(pack_size__icontains=search_query)
+    )
 
 
 @login_required
 def products(request):
     """Display product catalogue."""
-    products = Product.objects.filter(is_active=True).select_related("category")
-    product_page = paginate(request, products)
+    all_products = Product.objects.filter(is_active=True).select_related("category")
+    search_query = request.GET.get("q", "").strip()
+    filtered_products = filter_products(all_products, search_query)
+    product_page = paginate(request, filtered_products)
     context = page_context('products')
     context.update({
         "products": product_page,
         "page_obj": product_page,
         "categories": Category.objects.all(),
-        "product_count": products.count(),
+        "product_count": all_products.count(),
         "category_count": Category.objects.count(),
-        "low_stock_count": products.filter(
+        "low_stock_count": all_products.filter(
             is_stocked=True,
             stock_quantity__lte=F("reorder_level"),
         ).count(),
-        "stock_value": products.aggregate(
+        "stock_value": all_products.aggregate(
             value=Sum(F("selling_price") * F("stock_quantity"))
         )["value"] or 0,
+        "search_query": search_query,
+        "pagination_query": pagination_query(request),
     })
     return render(request, 'products/products.html', context)
 

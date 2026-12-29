@@ -236,6 +236,90 @@
   updateCreditPaymentAvailability();
   updateCashBalance();
 
+  const applyDropdownFilters = (panel) => {
+    const categoryFilter = panel?.querySelector("[data-inventory-category]");
+    const stockFilter = panel?.querySelector("[data-inventory-stock]");
+    const creditFilter = panel?.querySelector("[data-credit-status]");
+    const category = categoryFilter?.value || "All Categories";
+    const stock = stockFilter?.value || "All Status";
+    const creditStatus = creditFilter?.value || "";
+    panel?.querySelectorAll("[data-table-row]").forEach((row) => {
+      const quantity = Number(row.dataset.stock);
+      const matchesCategory = category === "All Categories" || row.dataset.category === category;
+      const matchesStock = stock === "All Status"
+        || (stock === "In stock" && quantity >= 8)
+        || (stock === "Low stock" && quantity > 0 && quantity < 8)
+        || (stock === "Out of stock" && quantity === 0);
+      row.hidden = !(
+        matchesCategory
+        && matchesStock
+        && (!creditStatus || row.dataset.creditStatus === creditStatus)
+      );
+    });
+  };
+
+  let serverSearchHandler = null;
+  document.querySelectorAll(".table-panel [data-server-search]").forEach((input) => {
+    const panel = input.closest(".table-panel");
+    const form = input.closest("form");
+    const categoryFilter = panel?.querySelector("[data-inventory-category]");
+    const stockFilter = panel?.querySelector("[data-inventory-stock]");
+    let debounceTimer = null;
+    let activeController = null;
+
+    const runSearch = async () => {
+      if (!form || !panel) return;
+      const target = new URL(form.getAttribute("action") || window.location.pathname, window.location.origin);
+      const query = input.value.trim();
+      if (query) target.searchParams.set(input.name || "q", query);
+
+      activeController?.abort();
+      const controller = new AbortController();
+      activeController = controller;
+      try {
+        const response = await fetch(target, {
+          headers: { "X-Requested-With": "fetch" },
+          signal: controller.signal,
+        });
+        if (!response.ok) return;
+        const html = await response.text();
+        const doc = new DOMParser().parseFromString(html, "text/html");
+        const nextResults = doc.querySelector("[data-search-results]");
+        const currentResults = panel.querySelector("[data-search-results]");
+        if (nextResults && currentResults) {
+          currentResults.replaceWith(nextResults);
+          applyDropdownFilters(panel);
+          window.history.replaceState(null, "", target);
+        }
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          form.submit();
+        }
+      } finally {
+        if (activeController === controller) activeController = null;
+      }
+    };
+
+    const scheduleSearch = () => {
+      window.clearTimeout(debounceTimer);
+      debounceTimer = window.setTimeout(runSearch, 250);
+    };
+
+    serverSearchHandler = (value) => {
+      input.value = value;
+      scheduleSearch();
+    };
+
+    input.addEventListener("input", scheduleSearch);
+    form?.addEventListener("submit", (event) => {
+      event.preventDefault();
+      window.clearTimeout(debounceTimer);
+      runSearch();
+    });
+    categoryFilter?.addEventListener("change", () => applyDropdownFilters(panel));
+    stockFilter?.addEventListener("change", () => applyDropdownFilters(panel));
+  });
+
   document.querySelectorAll(".table-panel [data-table-search]").forEach((input) => {
     const panel = input.closest(".table-panel");
     const rows = panel ? [...panel.querySelectorAll("[data-table-row]")] : [];
@@ -309,6 +393,8 @@
     if (productTiles.length) {
       if (search) search.value = globalSearch.value;
       filterProducts();
+    } else if (serverSearchHandler) {
+      serverSearchHandler(globalSearch.value);
     } else {
       document.querySelectorAll("[data-table-row]").forEach((row) => {
         row.hidden = !row.textContent.toLowerCase().includes(query);
@@ -372,7 +458,7 @@
     context.font = "9px Segoe UI, sans-serif";
     context.textBaseline = "middle";
     context.strokeStyle = "#eef1f5";
-    context.fillStyle = "#a0a9b6";
+    context.fillStyle = "#4b5563";
     context.lineWidth = 1;
     for (let index = 0; index <= tickCount; index += 1) {
       const value = axisMaximum - step * index;

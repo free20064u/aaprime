@@ -105,3 +105,19 @@ class SaleCheckoutTests(TestCase):
             CreditAccount.objects.get(customer=customer).due_date,
             timezone.localdate() + timedelta(days=14),
         )
+
+    def test_receipts_pages_include_shared_side_menu_context(self):
+        self.client.post(reverse("sales:pos"), self.checkout_data())
+        sale = Sale.objects.get()
+
+        for url in (
+            reverse("sales:receipts_list"),
+            reverse("sales:receipt_detail", args=(sale.reference,)),
+        ):
+            response = self.client.get(url)
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.context["page"], "receipts")
+            self.assertTrue(response.context["nav_items"])
+            self.assertContains(response, reverse("dashboard:dashboard"))
+            self.assertContains(response, reverse("products:products"))
+            self.assertContains(response, f'class="nav-link active"')

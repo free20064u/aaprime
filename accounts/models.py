@@ -67,13 +67,13 @@ class CustomUser(AbstractUser):
         related_query_name="user",
         verbose_name="user permissions",
     )
-
+    objects = CustomUserManager()
     USERNAME_FIELD = "email"
-    REQUIRED_FIELDS = []
+    REQUIRED_FIELDS = []  # noqa: RUF012
 
     class Meta:
         db_table = "auth_user"
-        constraints = [
+        constraints = [  # noqa: RUF012
             models.UniqueConstraint(
                 Lower("email"),
                 name="acct_user_email_ci_uniq",

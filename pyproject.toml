@@ -1,0 +1,16 @@
+[tool.djlint]
+profile = "django"
+indent = 4
+max_line_length = 120
+format_js = true
+format_css = true
+ignore = "H006, H013, H021
+
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+
+
+[tool.ruff.format]
+quote-style = "double"
