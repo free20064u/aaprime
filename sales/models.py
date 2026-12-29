@@ -101,10 +101,6 @@ class Sale(models.Model):
     def display_status(self):
         return self.get_status_display()
 
-    @property
-    def get_payment_method_display(self):
-        return self.payment_method
-
 
 class SaleItem(models.Model):
     """Model representing an item within a sales transaction."""
